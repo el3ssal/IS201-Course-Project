@@ -4,6 +4,29 @@
 إيه اللي هيقراه، إيه اللي هيتعلمه، إيه اللي هيبحث عنه، لينكات يفتحها،
 إيه اللي هيبنيه، وإزاي هيشرحه لباقي التيم.
 
+## الغرض من الملف ده
+
+الملف ده ليه غرضين مع بعض:
+
+1. **خطة تعلم** — كل عضو يفهم جزأه من الصفر لحد الاحتراف (المراحل 0–2 في كل جزء).
+2. **خطة تنفيذ** — التطويرات المقترحة لكل جزء (المرحلة 3) والشرح والمراجعة (المرحلة 4).
+
+التعلم بيدعم التنفيذ، بس **مش كل مهمة تعلم بتساوي متطلب تسليم**: مهام التعلم
+والاستكشاف هدفها إن العضو يفهم الكود ويقدر يعدل عليه، ومهام التنفيذ في
+المرحلة 3 **مقترحات مش متطلبات معتمدة** — مفيش حاجة منها تتبني إلا بعد
+موافقة التيم، وكل واحدة لازم يبقى معاها اختبارات وتفضل الـ 402 اختبار خضرا.
+
+### فئات المهام
+
+| الفئة | معناها |
+|---|---|
+| تعلم | قراءة كود موجود وفهمه (المرحلة 0) |
+| بحث واستكشاف | دراسة مفاهيم وتقنيات برّه المشروع (المراحل 1–2) |
+| تنفيذ | كود جديد أو تعديل (المرحلة 3) — مقترح لحد ما التيم يوافق عليه |
+| اختبار وجودة | اختبارات جديدة + تشغيل الـ suite كاملة قبل أي PR |
+| توثيق | تحديث README / القرارات / الملف ده نفسه مع التغيير |
+| مراجعة وتسليم | شرح الجزء لباقي التيم + مراجعة PRs |
+
 التيم 6 أفراد
 
 > **المنسق:** — يراجع ويدمج الـ Pull Requests، ويمسك الجزء السادس.
@@ -107,8 +130,8 @@
 
 - **التعامل مع التواريخ والأوقات في بايثون:**
   [datetime — التوثيق الرسمي](https://docs.python.org/release/3.10.21/library/datetime.html)
-- ابحث عن: `Python datetime timedelta tutorial` — \`time interval overlap
-  algorithm\` (إزاي تعرف فترتين متداخلين ولا لأ — دي قلب الإتاحة) —
+- ابحث عن: `Python datetime timedelta tutorial` — `time interval overlap
+  algorithm` (إزاي تعرف فترتين متداخلين ولا لأ — دي قلب الإتاحة) —
   `half-open interval explained`
 
 ### المرحلة 2 — اتعمق في الجزء
@@ -117,8 +140,8 @@
   ونفس اليوم الأول، وبعدها أيام تانية، وبعدها قاعات تانية؟
 - جرّب المثال المحفوظ بنفسك: حفل زفاف Classic يوم جمعة، 200 ضيف، 18:00–23:00
   = 44,000 جنيه — واحسبها بإيدك من القواعد عشان تتأكد إنك فاهم المحرك.
-- ابحث عن: `dynamic pricing rules engine design` — \`availability calendar
-  algorithm booking system\`
+- ابحث عن: `dynamic pricing rules engine design` — `availability calendar
+  algorithm booking system`
 
 ### المرحلة 3 — هتبني إيه (بالتدريج)
 
@@ -181,8 +204,8 @@
 
 - **الـ Transactions في SQLite (ACID + BEGIN IMMEDIATE):**
   [Transactions — التوثيق الرسمي](https://www2.sqlite.org/lang_transaction.html)
-- ابحث عن: `database transaction ACID explained` — \`race condition
-  double booking problem`&#32;—&#32;`state machine design pattern\` (دورة حياة
+- ابحث عن: `database transaction ACID explained` — `race condition
+  double booking problem` — `state machine design pattern` (دورة حياة
   الحجز عبارة عن state machine) — `idempotency key explained`
 
 ### المرحلة 2 — اتعمق في الجزء
@@ -251,10 +274,10 @@
 
 ### المرحلة 1 — اتعلم الأساسيات دي
 
-- ابحث عن: `Python string Template safe_substitute` — \`HTML print CSS
-  @media print`&#32;(العقود HTML بتتطبع PDF من المتصفح) —&#32;`Python pathlib
-  tutorial`&#32;(التعامل الآمن مع مسارات الملفات) —&#32;`file magic bytes
-  validation Python\`
+- ابحث عن: `Python string Template safe_substitute` — `HTML print CSS
+  @media print` (العقود HTML بتتطبع PDF من المتصفح) — `Python pathlib
+  tutorial` (التعامل الآمن مع مسارات الملفات) — `file magic bytes
+  validation Python`
 
 ### المرحلة 2 — اتعمق في الجزء
 
@@ -320,9 +343,9 @@
 
 ### المرحلة 1 — اتعلم الأساسيات دي
 
-- ابحث عن: `why you should never use float for money` — \`integer cents
-  money pattern`&#32;—&#32;`idempotency key payments explained`&#32;—&#32;`financial
-  reconciliation explained`&#32;—&#32;`Python decimal module tutorial\`
+- ابحث عن: `why you should never use float for money` — `integer cents
+  money pattern` — `idempotency key payments explained` — `financial
+  reconciliation explained` — `Python decimal module tutorial`
 
 ### المرحلة 2 — اتعمق في الجزء
 
@@ -394,10 +417,10 @@
 
 ### المرحلة 1 — اتعلم الأساسيات دي
 
-- ابحث عن: `SQL LIKE wildcard escaping` — \`SQL pagination LIMIT OFFSET
-  tutorial`&#32;—&#32;`CSV export Python csv module tutorial`&#32;—&#32;`Gradio BarPlot
-  charts`&#32;—&#32;`file magic bytes validation explained`&#32;—&#32;`pandas DataFrame
-  basics tutorial\`
+- ابحث عن: `SQL LIKE wildcard escaping` — `SQL pagination LIMIT OFFSET
+  tutorial` — `CSV export Python csv module tutorial` — `Gradio BarPlot
+  charts` — `file magic bytes validation explained` — `pandas DataFrame
+  basics tutorial`
 
 ### المرحلة 2 — اتعمق في الجزء
 
@@ -474,9 +497,9 @@
   [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 - **التشفير المتماثل بـ Fernet:**
   [Fernet — التوثيق الرسمي](https://cryptography.io/en/41.0.2/fernet/)
-- ابحث عن: `hashing vs encryption difference` — \`salt pepper password
-  explained`&#32;—&#32;`session token vs JWT explained`&#32;—&#32;`SQLite online backup
-  API`&#32;—&#32;`CSS :has() selector explained`&#32;—&#32;`RTL layout dir attribute\`
+- ابحث عن: `hashing vs encryption difference` — `salt pepper password
+  explained` — `session token vs JWT explained` — `SQLite online backup
+  API` — `CSS :has() selector explained` — `RTL layout dir attribute`
 
 ### المرحلة 2 — اتعمق في الجزء
 
@@ -533,6 +556,33 @@
 (2) ديمو حي على التطبيق، (3) أصعب قرار أو bug واجهه وإزاي حله.
 
 ---
+
+## تتبع التنفيذ (مهام المرحلة 3 — كلها مقترحات)
+
+كل المهام اللي تحت **مقترحة، مش معتمدة** — مفيش مهمة تتبني إلا بعد موافقة
+التيم، ومفيش مهمة تتعلّم «مكتملة» من غير PR مدموج واختبارات خضرا.
+المسؤول يتملّى لما التيم يوزّع الأجزاء (الأسماء مش موجودة في الريبو أصلًا).
+
+| المهمة | الفئة | المسؤول | الحالة | PR / Issue |
+|---|---|---|---|---|
+| تحسين اقتراح البدائل (فلتر سعر + ضيوف) | تنفيذ (مقترح) | — | مقترح | — |
+| تقويم إتاحة لكل قاعة | تنفيذ (مقترح) | — | مقترح | — |
+| استيراد الباقات والخدمات من CSV | تنفيذ (مقترح) | — | مقترح | — |
+| قائمة ضيوف لكل حجز | تنفيذ (مقترح) | — | مقترح | — |
+| عدّاد تنازلي لانتهاء الـ hold | تنفيذ (مقترح) | — | مقترح | — |
+| اقتراح دمج العملاء المكررين | تنفيذ (مقترح) | — | مقترح | — |
+| إدارة مورّدين خارجيين | تنفيذ (مقترح) | — | مقترح | — |
+| جدول زمني دقيقة بدقيقة ليوم الفرح (run sheet) | تنفيذ (مقترح) | — | مقترح | — |
+| اقتراح قوالب مهام تلقائي | تنفيذ (مقترح) | — | مقترح | — |
+| إيصال دفع قابل للطباعة | تنفيذ (مقترح) | — | مقترح | — |
+| تذكير تلقائي بالأقساط القريبة | تنفيذ (مقترح) | — | مقترح | — |
+| حدود ميزانية للمصروفات حسب الفئة | تنفيذ (مقترح) | — | مقترح | — |
+| تصدير Excel للتقارير (بعد إذن الدكتور — A-03) | تنفيذ (مقترح) | — | مقترح | — |
+| رسوم بيانية أحسن في لوحات المتابعة | تنفيذ (مقترح) | — | مقترح | — |
+| عمليات بحث محفوظة | تنفيذ (مقترح) | — | مقترح | — |
+| شاشة إنشاء مستخدمين جداد للـ Owner | تنفيذ (مقترح) | — | مقترح | — |
+| النسخ الاحتياطي يشمل الملفات المرفوعة | تنفيذ (مقترح) | — | مقترح | — |
+| تصدير سجل التدقيق كـ CSV | تنفيذ (مقترح) | — | مقترح | — |
 
 ## مصادر للرجوع ليها في أي وقت (كل التيم)
 

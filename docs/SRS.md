@@ -1,14 +1,16 @@
 # Wedding Hall Management System — Software Requirements Specification (As-Built)
 
 **Project:** Wedding Hall Management System, Introduction to IS course
-project (solo project, Ahmed Ashraf Elassal, Faculty of Computers and
-Artificial Intelligence, Benha University)
-**Version:** As-built v1.0 — final, 2026-11-26 (Phases 0–7 complete)
+project (team project of six students, Faculty of Computers and
+Artificial Intelligence, Benha University — coordinated by Ahmed Ashraf
+Elassal, repository owner)
+**Version:** As-built v1.0 — updated 2026-11-28 (Phases 0–8 complete,
+plus post-Phase-8 fixes A-82–A-95)
 **Source SRS:** `Wedding_Hall_Management_System_SRS_and_AI_Agent_Brief.md`
 (SRS v1.0, 2026-11-26). **Instructor deck:**
 `Final_Project_Ideas_Full.pptx` (135 slides, created 2026-11-19).
-**Status:** implemented and verified — 351 unittest + 3 console tests,
-all passing; schema v5; 56 tables; 42 permissions; 5 roles.
+**Status:** implemented and verified — 402 unittest + 3 console tests,
+all passing (verified 2026-11-28); schema v5; 56 tables; 43 permissions; 5 roles.
 
 This document describes the system **as built**, section by section
 against the source SRS. Where the as-built system differs from the
@@ -506,10 +508,10 @@ high-availability claims.
   interfaces, docstrings on public service methods, consistent
   naming, no giant monolithic `main.py`, centralized configuration,
   structured logging with sensitive-data redaction, versioned
-  schema/migrations (v1→v4), reusable validation and authorization,
+  schema/migrations (v1→v5), reusable validation and authorization,
   unit tests for rules + integration tests for DB workflows.
 - **Testing:** Python stdlib `unittest`; temporary test database;
-  deterministic fixtures; tests per phase; 351 tests + 3 console
+  deterministic fixtures; tests per phase; 402 tests + 3 console
   tests, all passing (see §21).
 
 ## 17. Architecture (as built)
@@ -653,10 +655,12 @@ Phase 8.)
   duplicate customer; T-22 backup restores and integrity verifies.
   All 22 are implemented and verified in the unittest suite.
 - **Full suite (final):** `python -m unittest discover -s tests` →
-  **351 tests, all pass** (Phase 1: 34; Phase 2: +44; Phase 3: +66;
+  **402 tests, all pass** (Phase 1: 34; Phase 2: +44; Phase 3: +66;
   Phase 4: +35 incl. the migration-002 test; Phase 5: +51 incl. the
   migration-003 test; Phase 6: +47 incl. the migration-004 test;
-  Phase 7: +40; Phase 8: +34 incl. the migration-005 test). Console 3/3. Every test uses a temporary database.
+  Phase 7: +40; Phase 8: +34 incl. the migration-005 test; post-Phase-8
+  fixes: +11 RTL/live-direction polish (A-82–A-87), +25 (A-88–A-92),
+  +15 (A-93–A-95)). Console 3/3. Every test uses a temporary database.
 
 ## 22. Error handling and logging
 
@@ -716,7 +720,7 @@ approval.
 ## 26. Definition of done (final)
 
 - [x] All 7 phases + Phase 8 delivered and verified by tests
-  (351 unittest + 3 console, all passing).
+  (402 unittest + 3 console, all passing).
 - [x] Deck requirements: 3-tier, 56 tables, 3+ classes + custom
   exceptions, CRUD + search, 2+ business rules in the logic tier,
   try/except + Info/Error, 1 CSV report (8 reports, all CSV),
