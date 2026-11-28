@@ -10,11 +10,11 @@ fresh database. Every step below was verified end-to-end in Phase 7
 http://127.0.0.1:7860. Log in as **owner / Owner123!** (demo account).
 
 **Note:** the demo creates real rows (a booking, a deposit payment,
-a contract, a task assignment). To run it again from a clean state,
-stop the app, delete `data/wedding_hall.db` (and
-`data/wedding_hall.db-wal` / `-shm` if present), and restart — the
-database is re-created and re-seeded. Or restore the pre-demo backup
-from the Backup & Restore tab.
+a contract, a task assignment). Before the demo, take a backup from
+the Backup & Restore tab; to run the demo again from a clean state,
+restore that pre-demo backup. Never delete `data/wedding_hall.db`
+(or its `-wal`/`-shm` files) — that file IS the whole database, and
+deleting it wipes every hall, booking and customer.
 
 ## Script (2:00)
 

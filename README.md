@@ -6,20 +6,60 @@ contracts, payments, installments, expenses, refunds, staff tasks,
 notifications, file management, search, dashboards, reports, a calendar,
 manual backup/restore, and an Owner settings screen.
 
-**Status: ALL 7 PHASES + PHASE 8 COMPLETE** (final phase, Phase 7,
-finished 2026-11-26; follow-up Phase 8 — the remaining Partial/Deferred
-items plus full Arabic — finished 2026-11-27). The app starts, the
-database initialises at schema v5, all 5 demo accounts can log in, and
-every feature is verified by tests (**351 unittest + 3 console tests,
-all passing**). Final traceability: 68 of 68 functional requirements
-implemented and verified, 16 of 16 non-functional requirements,
-25 of 25 business rules enforced; 22 of 22 SRS §21 tests implemented
-and verified; 12 of 12 deck requirements met.
+**Status: ALL PHASES COMPLETE** — Phases 0–8 finished (Phase 7 on
+2026-11-26; Phase 8 — the remaining Partial/Deferred items plus full
+Arabic — on 2026-11-27), followed by the post-Phase-8 fixes A-82–A-95
+(RTL polish, form-label RTL, session persistence, hall delete,
+auto-loading lists, fresh dropdowns, English-only login — finished and
+pushed 2026-11-28). The app starts, the database initialises at schema
+v5, all 5 demo accounts can log in, and every feature is verified by
+tests (**402 unittest + 3 console tests, all passing** — verified
+2026-11-28: `Ran 402 tests, OK`; console 3/3). Final traceability: 68 of
+68 functional requirements implemented and verified, 16 of 16
+non-functional requirements, 25 of 25 business rules enforced; 22 of 22
+SRS §21 tests implemented and verified; 12 of 12 deck requirements met.
 
-Solo project by Ahmed Ashraf Elassal, Faculty of Computers and
-Artificial Intelligence, Benha University. This is a fresh solo restart
-(2026-11-26): no team, no shared scaffold. Phase 0 deliverables are in
-`docs/` (traceability matrix, gap analysis, architecture review).
+Team project by six students of the Faculty of Computers and
+Artificial Intelligence, Benha University, coordinated by Ahmed Ashraf
+Elassal (repository owner). The project began as a fresh restart on
+2026-11-26 and became a six-member team project on 2026-11-27; the
+work is split into six parts in [TEAM_PLAN.md](TEAM_PLAN.md), one per
+member, and the workflow is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Phase 0 deliverables are in `docs/` (traceability matrix, gap analysis,
+architecture review).
+
+## Contents
+
+- [Technology stack](#technology-stack-approved)
+- [Quick start](#quick-start-windows)
+- [Demo accounts](#demo-accounts-demo-only--change-before-real-use)
+- [Running the app](#running-the-app)
+- [Encryption key](#encryption-key-fr-014-phase-8)
+- [Features (by phase)](#features-by-phase)
+- [Remember Me](#remember-me-fr-011-phase-8)
+- [Backup and restore](#backup-and-restore-owner-only-backupmanage)
+- [Calendar](#calendar-fr-057fr-058)
+- [Owner settings](#owner-settings-fr-067)
+- [Performance](#performance-measured-docsperformancemd)
+- [Tests](#tests)
+- [Project structure](#project-structure)
+- [Seed data](#seed-data--examples-not-real-hall-data)
+- [Known limitations](#known-limitations)
+- [Open instructor questions](#open-instructor-questions-unconfirmed)
+- [Documentation](#documentation)
+
+## Documentation
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — team setup, encryption key, Git workflow, code rules, troubleshooting.
+- [TEAM_PLAN.md](TEAM_PLAN.md) — the six-part team plan: learning roadmap and implementation tasks per member.
+- [docs/SRS.md](docs/SRS.md) — as-built software requirements (sections 0–26).
+- [docs/REQUIREMENT_TRACEABILITY_MATRIX.md](docs/REQUIREMENT_TRACEABILITY_MATRIX.md) — requirements → implementation → verification; final counts: AC 12/12, FR 68/68, NFR 16/16, BR 25/25, T 22/22.
+- [docs/ASSUMPTIONS_AND_DECISIONS.md](docs/ASSUMPTIONS_AND_DECISIONS.md) — decision log A-01–A-95.
+- [docs/ARCHITECTURE_REVIEW.md](docs/ARCHITECTURE_REVIEW.md) — architecture review (Phase 0).
+- [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md) — gap analysis (Phase 0).
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — 2-minute demo script.
+- [docs/PERFORMANCE.md](docs/PERFORMANCE.md) — performance measurements.
+- [docs/diagrams/](docs/diagrams/) — Use Case, Activity, Sequence, DFD, Class + ER diagrams (.mmd sources + .svg renders).
 
 ## Technology stack (approved)
 
@@ -121,8 +161,8 @@ Verified on this VM: loopback HTTP 200 in ~10 s, LAN mode HTTP 200 in
 
 ## Features (by phase)
 
-- **Phase 1 — Foundation:** 56-table schema (v5 after Phase 8),
-  roles/permissions as data (5 roles, 43 permissions, least
+- **Phase 1 — Foundation:** schema (54 tables in v1, 56 in v5 after
+  Phase 8), roles/permissions as data (5 roles, 43 permissions, least
   privilege), PBKDF2 auth with lockout (5 fails / 15 min), hashed
   session tokens, audit log, Owner/Manager/Receptionist/Accountant/
   Staff demo accounts.
@@ -210,7 +250,7 @@ Verified on this VM: loopback HTTP 200 in ~10 s, LAN mode HTTP 200 in
   never an automatic change), and full Arabic across the whole project
   (NFR-005: every label, tab title, button, message, notification,
   report and contract template switches with the language toggle;
-  Arabic stays the default; 1,295+ i18n keys, identical in both
+  Arabic stays the default; 1,300 i18n keys, identical in both
   languages — `tests/test_phase8.py` checks parity and that the
   toggle executes and switches tab titles and button text both ways).
 - **A-93 — English-only login screen:** while logged out the whole
@@ -316,7 +356,7 @@ database; the demo database is never modified).
 
 ```powershell
 python tests/test_console.py              # deck's 3 console cases incl. bad input → 3/3 PASS
-python -m unittest discover -s tests      # full suite → 351 tests, OK
+python -m unittest discover -s tests      # full suite → 402 tests, OK
 ```
 
 Every test uses a temporary database (never the real app database).
@@ -325,16 +365,21 @@ Test files: `test_auth.py`, `test_permissions.py`, `test_database.py`,
 `test_quotations.py`, `test_bookings.py`, `test_contracts.py`,
 `test_tasks.py`, `test_notifications.py`, `test_finance.py`,
 `test_files_search_reports.py`, `test_i18n.py`, `test_backup.py`,
-`test_settings.py`, `test_calendar.py`, `test_phase8.py`, plus
-`test_console.py`.
-Test counts by phase: 34 + 44 + 66 + 35 + 51 + 47 + 40 + 34 = 351.
+`test_settings.py`, `test_calendar.py`, `test_phase8.py`,
+`test_ui_rtl_theme.py`, `test_session_persist.py`,
+`test_a93_a94_a95.py`, plus `test_console.py`.
+Test counts: 351 (Phases 1–8) + 11 (RTL/live-direction polish,
+A-82–A-87) + 25 (fixes A-88–A-92) + 15 (fixes A-93–A-95) = 402.
+Verified 2026-11-28: `Ran 402 tests, OK`.
 
 **2-minute demo:** `docs/DEMO_SCRIPT.md` — a timed script (Owner login
 → dashboard → price calculator → quotation accept + convert → deposit
 → contract → event plan/task → finance/reconciliation → CSV export)
 verified against the seeded app database. Reset before a fresh demo:
-delete `data/wedding_hall.db` (and `-wal`/`-shm`) and restart to
-re-seed, or restore a pre-demo backup.
+take a backup from the Backup & Restore tab before the demo and restore
+it afterwards. Never delete `data/wedding_hall.db` (or its `-wal`/`-shm`
+files) — that file IS the whole database, and deleting it wipes every
+hall, booking and customer.
 
 ## Project structure
 
@@ -364,7 +409,9 @@ wedding_hall_system/
   utils/                   exceptions.py (13 custom exception types incl. ConfigurationError),
                            logging_config.py (secret redaction), validators.py,
                            crypto.py (Fernet field-level encryption)
-storage/                   contracts/, uploads/, backups/ (contents git-ignored)
+storage/                   contracts/, uploads/, backups/ (uploads/ and
+                           backups/ contents git-ignored; contract HTMLs
+                           are generated files, removed before pushes)
 data/                      wedding_hall.db (created on first run; schema v5)
 tests/                     conftest.py, test_console.py, test_*.py (see Tests above)
 scripts/                   perf_check.py, generate_encryption_key.py
@@ -372,7 +419,9 @@ docs/                      REQUIREMENT_TRACEABILITY_MATRIX.md, GAP_ANALYSIS.md,
                            ARCHITECTURE_REVIEW.md, ASSUMPTIONS_AND_DECISIONS.md,
                            SRS.md (as-built), DEMO_SCRIPT.md, PERFORMANCE.md,
                            diagrams/ (Use Case, Activity, Sequence, DFD,
-                           Class + ER appendices; .mmd + .png + .svg)
+                           Class + ER appendices; .mmd sources + .svg
+                           renders on GitHub — .png renders are
+                           generated locally only)
 ```
 
 ## Seed data — EXAMPLES, not real hall data
@@ -416,14 +465,9 @@ with the hall.
 - **A-03** — PDF library permission (see contracts above).
 
 These are outside the implementers' control; they are recorded, not
-assumed. The goal tracker due date 2026-12-01 is **not** a deadline
-stated in the deck — it coincides with an old GitHub invite expiry.
+assumed. No submission deadline is stated in the deck.
 
-## Documentation
+## Documentation index
 
-- `docs/SRS.md` — as-built software requirements (sections 0–26)
-- `docs/REQUIREMENT_TRACEABILITY_MATRIX.md` — final counts: AC 12/12,
-  FR 68/68 implemented and verified, NFR 16/16, BR 25/25, T 22/22
-- `docs/ARCHITECTURE_REVIEW.md`, `docs/GAP_ANALYSIS.md`,
-  `docs/ASSUMPTIONS_AND_DECISIONS.md` (A-01–A-80)
-- `docs/DEMO_SCRIPT.md`, `docs/PERFORMANCE.md`, `docs/diagrams/`
+Full documentation index — see [Documentation](#documentation) near the
+top of this file.
