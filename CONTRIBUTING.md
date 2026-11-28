@@ -14,7 +14,7 @@
 | دعوة Collaborator | أحمد بيضيفك على الريبو من **Settings ← Collaborators ← Add people** (صلاحية **Write**). لازم تقبل الدعوة من الإيميل أو من إشعارات GitHub قبل أي حاجة |
 | GitHub Desktop (مُستحسن) | نزّله من [desktop.github.com](https://desktop.github.com) — بيخلّي كل شغل الـ Git بالكليك، من غير أوامر |
 | أو Git | لو هتشتغل بالأوامر، ثبّت Git من [git-scm.com](https://git-scm.com) |
-| Python 3.12 | المشروع مكتوب ومجرّب على Python 3.12 (المجرّب: 3.12.3 — استخدم 3.12 أو أحدث). اتأكد بالأمر ده: `python --version` — لو طلع أقل من 3.12، نزّل 3.12 من [python.org](https://www.python.org/downloads) وعلّم على **Add Python to PATH** وانت بتثبّت |
+| Python 3.12 | المشروع مكتوب ومجرّب على Python 3.12 (Tested with Python 3.12.3. Other Python versions have not been verified.). اتأكد بالأمر ده: `python --version` — لو طلع أقل من 3.12، نزّل 3.12 من [python.org](https://www.python.org/downloads) وعلّم على **Add Python to PATH** وانت بتثبّت |
 
 ---
 
