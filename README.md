@@ -1,4 +1,5 @@
-# Wedding Hall Management System — IS201 Course Project
+# Wedding Hall Management System — IS201 Course Project   
+
 
 A management system for a wedding hall in Benha: customers, quotations,
 bookings (with double-booking prevention), halls, packages, services,
