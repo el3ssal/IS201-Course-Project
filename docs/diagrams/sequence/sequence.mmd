@@ -1,0 +1,43 @@
+%% Sequence Diagram — Create Booking + Record Payment
+%% 3-tier rule (TA W10): the UI never writes SQL, the service layer never
+%% imports Tkinter, calls go downwards only, errors travel upwards.
+%% The UI actor is UI (Tkinter) — NOT UI (Gradio): this is the desktop edition.
+sequenceDiagram
+    autonumber
+    actor Staff as Hall Staff
+    participant UI as UI (Tkinter)
+    participant Service as Service layer (service.py)
+    participant DB as SQLite (wedding_hall.db)
+
+    rect rgb(230, 240, 255)
+    Note over Staff, DB: Scenario 1 — Create booking (UC-03)
+    Staff->>UI: Fill booking form, press "Calculate price"
+    UI->>Service: calculate_price(hall, package, guests, services, discount)
+    Service->>DB: SELECT hall, package, included services
+    DB-->>Service: rows (prices, included_guests, min duration)
+    Service-->>UI: Itemized breakdown (hall + package + extra guests + services − discount)
+    UI-->>Staff: Show breakdown before saving
+    Staff->>UI: Confirm and press "Save"
+    UI->>Service: create_booking(customer, hall, package, date, times, guests, services)
+    Service->>DB: BEGIN IMMEDIATE — re-check availability
+    DB-->>Service: No overlapping booking
+    Service->>DB: INSERT booking + booking_services (frozen prices)
+    DB-->>Service: New booking id
+    Service->>DB: COMMIT
+    Service-->>UI: Booking created, status Pending
+    UI-->>Staff: Success message (messagebox.showinfo)
+    end
+
+    rect rgb(230, 255, 230)
+    Note over Staff, DB: Scenario 2 — Record payment (UC-04)
+    Staff->>UI: Enter amount + method, press "Save payment"
+    UI->>Service: record_payment(booking, amount, method)
+    Service->>DB: SELECT total, SUM(payments.amount)
+    DB-->>Service: total price, total paid, remaining balance
+    Service->>DB: INSERT payment (append-only)
+    alt Total paid reaches 30% of booking total
+        Service->>DB: UPDATE booking status Pending → Confirmed
+    end
+    Service-->>UI: New balance + status
+    UI-->>Staff: Show updated balance (Confirmed if deposit reached)
+    end

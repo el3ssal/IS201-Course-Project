@@ -1,243 +1,224 @@
-# المساهمة في مشروع Wedding Hall Management System
+# Contributing — Wedding Hall Management System (Tkinter Desktop Edition)
 
-دليل التيم: إزاي تنضم للمشروع، تشغّله على جهازك، وتشتغل مع باقي التيم من غير ما تبوّظ شغل حد.
+This is a team project for the Introduction to IS course (IS201, Benha
+University, 2026/2027). Everyone on the team of 6 follows the learning
+roadmap in `TEAM_PLAN.md` — there are no permanent module assignments, and
+every member is expected to understand the whole system.
 
-> **ملاحظة مهمة:** المشروع ده شغل تيم، مش شغل فرد. اقرأ الدليل ده كله قبل ما تبدأ.
+## Environment setup
 
----
+**Python version**
 
-## 1. المطلوب قبل ما تبدأ
+Tested with Python 3.12.3. Other Python versions have not been verified.
 
-| الحاجة | التفاصيل |
+**Install Python 3.12.3** for your operating system, then verify it:
+
+```bash
+python3 --version   # must print: Python 3.12.3
+```
+
+On Windows use `python` instead of `python3` in every command below.
+
+**Check that Tkinter is available** (it ships with standard CPython, but
+some Linux distributions split it into a separate package):
+
+```bash
+python3 -c "import tkinter; print(tkinter.TkVersion)"
+python3 -m tkinter   # should open a small demo window
+```
+
+If the import fails on Linux, install the Tkinter package for your
+distribution (for example `sudo apt install python3-tk` on Debian/Ubuntu)
+and try again.
+
+**No other installation is needed.** This project uses the Python standard
+library only — `tkinter` / `ttk`, `sqlite3`, `csv`, `datetime`. There is
+no `requirements.txt` and nothing to `pip install`. There is no encryption
+key to generate and no account or service to configure. (The old Gradio
+version needed `pip install -r requirements.txt` and an encryption key;
+this edition deliberately does not.)
+
+**Get the code:**
+
+```bash
+git clone <repository-url>
+cd is-project-desktop
+```
+
+Replace `<repository-url>` with the URL the team agrees on. Do not guess
+it — ask in the team group if you do not have it.
+
+## Running the program
+
+```bash
+python3 main.py        # Linux / macOS
+python main.py         # Windows
+```
+
+This opens the application window: one Tk window with a navigation
+sidebar and seven screens (Dashboard, Customers, Halls, Packages & Services,
+Bookings, Payments, Search & Reports). The SQLite database file
+`wedding_hall.db` is created next to `main.py` on first launch. If you
+run on a machine with no display (a server), the window cannot open —
+run the console tests below instead, or use a machine with a GUI.
+
+**Run the console tests** (the working verification of the database,
+models, and service layers — no GUI needed):
+
+```bash
+python3 test_console.py
+```
+
+Expected output: `8/8 tests passed` and `ALL TESTS PASSED`. If any test
+fails, do not start new work on top of it — report it in the team group
+first.
+
+## Project layout
+
+| File | Layer / role |
 |---|---|
-| حساب GitHub | لازم يكون عندك حساب على [github.com](https://github.com) |
-| دعوة Collaborator | أحمد بيضيفك على الريبو من **Settings ← Collaborators ← Add people** (صلاحية **Write**). لازم تقبل الدعوة من الإيميل أو من إشعارات GitHub قبل أي حاجة |
-| GitHub Desktop (مُستحسن) | نزّله من [desktop.github.com](https://desktop.github.com) — بيخلّي كل شغل الـ Git بالكليك، من غير أوامر |
-| أو Git | لو هتشتغل بالأوامر، ثبّت Git من [git-scm.com](https://git-scm.com) |
-| Python 3.12 | المشروع مكتوب ومجرّب على Python 3.12 (Tested with Python 3.12.3. Other Python versions have not been verified.). اتأكد بالأمر ده: `python --version` — لو طلع أقل من 3.12، نزّل 3.12 من [python.org](https://www.python.org/downloads) وعلّم على **Add Python to PATH** وانت بتثبّت |
+| `main.py` | Entry point — creates the `Tk()` window and starts `mainloop()` |
+| `schema.sql` | Database schema (8 tables) — the only place SQL DDL lives |
+| `database.py` | Data tier — connections, `PRAGMA foreign_keys = ON`, placeholders |
+| `models.py` | Models — `Customer`, `Hall`, `Package`, `Service`, `Booking`, `Payment`, `ValidationError` |
+| `service.py` | Logic tier — all business rules (BR-01–BR-18), pricing, availability, reports, CSV export |
+| `gui.py` | Presentation tier — app shell: main window, sidebar, 7 screens, status bar; assembles the screens and the six services |
+| `gui_dashboard.py`, `gui_customers.py`, `gui_halls.py`, `gui_catalog.py`, `gui_bookings.py`, `gui_payments.py`, `gui_reports.py`, `gui_common.py` | Presentation tier — one screen module per tab (`gui_common.py` holds shared widgets/helpers) |
+| `test_console.py` | Console tests (8 scenarios) against an in-memory database |
+| `docs/REQUIREMENTS.md` | Full specification (FR-01–FR-51, BR-01–BR-18, V-01–V-14) |
+| `docs/DATABASE_DESIGN.md` | Database design (8 tables, relationships, normalization) |
+| `docs/diagrams/` | Diagrams: ERD, Mapping, Use Case, Activity, Sequence, DFD (`.mmd` + `.png` + `.svg`) |
 
----
+## Code rules (non-negotiable)
 
-## 2. أول مرة: تنزيل المشروع وتشغيله
+These come from the specification (`docs/REQUIREMENTS.md` §4 and §6) and
+the TA W10 tier rules. A pull request that breaks one of them is rejected,
+even if it works.
 
-### الطريقة الأسهل — GitHub Desktop
+1. **3-tier separation:** the GUI never writes SQL; the logic tier never
+   imports Tkinter; the data tier holds no business rules; calls go
+   downward only; errors travel upward.
+2. **Standard library only.** No Gradio, Flask, Django, SQLAlchemy,
+   Pandas, or any third-party package.
+3. **English UI.** All labels, buttons, headings, and messages in English.
+   Arabic is accepted only in user-entered names and notes (Unicode).
+4. **Money is integer piasters** (1 EGP = 100 piasters). Never use `float`
+   for stored money.
+5. **One time rule:** naive local timestamps only
+   (`YYYY-MM-DD` for dates, `HH:MM` for times). Never mix UTC and local.
+6. **No National IDs** or other unnecessary sensitive personal information
+   anywhere — no column, no collection, no encryption.
+7. **Parameterized SQL everywhere** (`?` placeholders). Never build SQL
+   with f-strings or string concatenation.
+8. **Validation raises `ValidationError`** (defined in `models.py`) with a
+   clear message; the GUI shows it with `messagebox.showerror`.
+9. **Payments are append-only:** no UPDATE and no DELETE operation for
+   payments in the service layer.
+10. **Never delete the database file.** `wedding_hall.db` holds real data;
+    deleting it is data loss, not cleanup. Local database files are
+    gitignored and must never be pushed (see below).
 
-1. افتح GitHub Desktop وسجّل دخول بحساب GitHub بتاعك (من المتصفح، مرة واحدة بس).
-2. **File ← Clone Repository** ← تبويب **URL**، والصق اللينك ده:
-   ```
-   https://github.com/el3ssal/IS_Project.git
-   ```
-   (أو هتلاقي الريبو جاهز في تبويب **GitHub.com** لو اتضفت Collaborator)
-3. اختار المجلد اللي هينزل فيه المشروع على جهازك، ودوس **Clone**.
+## Git workflow
 
-### أو بالأوامر — PowerShell
+**Branch: `desktop-tkinter` (to be created only on Ahmed's authorization).
+No pushes without authorization.**
 
-```powershell
-git clone https://github.com/el3ssal/IS_Project.git
-cd IS_Project
+The desktop edition is developed on the `desktop-tkinter` branch. That
+branch does not exist on GitHub yet, and it must be created only when
+Ahmed authorizes it. Until then, all work stays local. Never push to
+`main`, and never push anything to GitHub without Ahmed's explicit
+go-ahead.
+
+**Branch naming.** Work on a short-lived branch off `desktop-tkinter`,
+named after the work, for example:
+
+```bash
+git checkout desktop-tkinter
+git pull
+git checkout -b fix/booking-date-validation
+git checkout -b feature/payments-report-csv
+git checkout -b docs/update-team-plan
 ```
 
-> **لو طلب منك تسجيل دخول وانت بتستخدم الأوامر:** كلمة سر حسابك العادية **مش هتشتغل** مع Git. الأسهل: ثبّت [GitHub CLI](https://cli.github.com) واعمل `gh auth login` مرة واحدة، أو اعمل **Personal Access Token** من GitHub (Settings ← Developer settings ← Personal access tokens ← Tokens (classic)، وعلّم على `repo`) واستخدمه مكان كلمة السر.
+Use `feature/…`, `fix/…`, or `docs/…`. One branch per change — do not mix
+unrelated changes in one branch.
 
-### بعد الـ Clone — إعداد التشغيل (PowerShell جوّه مجلد المشروع)
+**Commits.** Write a clear message in the imperative mood that says what
+the commit does, for example `Add availability re-check inside booking
+transaction` or `Fix discount cap error message`. One logical change per
+commit; do not bundle a rename and a behavior change in the same commit.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python scripts/generate_encryption_key.py
-setx WEDDING_HALL_ENCRYPTION_KEY "<المفتاح اللي طلع من السكربت>"
+**Pull Requests.** When the branch is ready:
+
+1. Run the full test suite (`python3 test_console.py`) — it must be
+   `8/8` green. A PR with a failing test is not reviewed.
+2. Push the branch and open a Pull Request against `desktop-tkinter`.
+3. In the PR description, say what changed, which requirement it covers
+   (for example `FR-32`, `BR-01`), and what you tested.
+4. At least one other team member reviews before merging. The reviewer
+   checks the code rules above, runs the tests, and tries the affected
+   flow by hand.
+5. After the PR is merged, delete the branch.
+
+**Handling conflicts.** If your branch conflicts with `desktop-tkinter`:
+
+```bash
+git checkout desktop-tkinter
+git pull
+git checkout <your-branch>
+git merge desktop-tkinter
 ```
 
-- اقفل PowerShell وافتح واحدة جديدة، وبعدين:
-```powershell
-.venv\Scripts\activate
-python main.py
-```
-- افتح المتصفح على: `http://127.0.0.1:7860`
-- ادخل بالحساب التجريبي: `owner` / `Owner123!`
+Resolve each conflict in favor of the correct behavior (not just the
+newer change), then re-run `python3 test_console.py` and confirm `8/8`
+before pushing again. If a conflict touches `service.py`, `models.py`, or
+`database.py`, say so in the team group before resolving — those files are
+shared by everyone. If you are unsure which side is right, ask instead of
+guessing: a wrongly resolved conflict can silently break a business rule.
 
----
+## Testing before merging
 
-## 3. مفتاح التشفير — اقرأ الحتة دي كويس
+- `python3 test_console.py` must print `8/8 tests passed` / `ALL TESTS PASSED`.
+- Every behavior change needs a matching check: either a new console-test
+  scenario in `test_console.py` or a documented manual check in the PR
+  (steps + expected result).
+- Never claim tests pass without running them. If you ran them, say so in
+  the PR; if you did not, say that too.
+- Tests use a fresh `:memory:` database per test — never run tests against
+  the real `wedding_hall.db`.
 
-المشروع بيخزّن الرقم القومي للعملاء **مشفّر** في قاعدة البيانات، والمفتاح هو اللي بيفك التشفير ده.
+## Files that must NEVER be pushed
 
-### كل واحد يعمل مفتاح خاص بيه — ومحدش يبعت مفتاحه لحد
+These are already in `.gitignore`. If `git status` ever shows one of them,
+do not `git add` it — find out why it is untracked instead:
 
-- كل واحد يعمل مفتاحه بنفسه بالأمر ده (مرة واحدة بس على جهازه):
-  ```powershell
-  python scripts/generate_encryption_key.py
-  ```
-  وبعدين يثبّته بـ `setx` زي الخطوة اللي فوق.
-- **ليه مش محتاجين نشارك المفاتيح؟** لأن ملف قاعدة البيانات (`data/wedding_hall.db`) **مش بيترفع على GitHub أصلًا** — هو في `.gitignore`. يعني كل واحد عنده قاعدة بيانات لوحده على جهازه، والمفتاح بتاعه بيفتح قاعدة بياناته هو بس.
-
-### القاعدة الذهبية
-
-> **المفتاح لازم يفضل ثابت لنفس قاعدة البيانات. لو اتغيّر أو ضاع، الأرقام القومية اللي في قاعدة البيانات دي مش هتتفتح تاني.**
-
-- المفتاح **لازم يكون الـ 44 حرف اللي السكربت بيولّدها** — مينفعش تختار مفتاح من دماغك.
-- لما تعمل `setx`، القيمة تكون **المفتاح بس**، من غير `WEDDING_HALL_ENCRYPTION_KEY=` في الأول.
-- احتفظ بنسخة من مفتاحك في مكان آمن (مدير كلمات سر مثلًا).
-
-### الحالة الوحيدة اللي تحتاج فيها نفس المفتاح
-
-لو هتشارك **نفس ملف قاعدة البيانات** مع حد — مثلًا لو حد بعتلك نسخة احتياطية (Backup) من قاعدة بياناته وعايزك تفتحها عندك، ساعتها لازم يبعتلك **مفتاحه هو** مع النسخة. وفي الحالة دي:
-- المفتاح **ممنوع تمامًا** يتحط في الكود، أو في ملف على GitHub، أو في Issues أو Pull Requests، أو في سكرين شوت، أو في سجلات (logs)، أو في رسائل عادية غير آمنة.
-- لو لازم يتبعت، يتبعت **بطريقة آمنة معتمدة وبس** — مثلًا مشاركة آمنة من مدير كلمات سر (password manager) — ولشخص محدد مصرّح له، وبعدها يتأكد إن الطرف التاني استلمه. **الرسائل الخاصة العادية (زي واتساب) مش طريقة آمنة لتبادل المفاتيح.**
-- والأفضل دايمًا: متشاركش المفتاح أصلًا — كل واحد يولّد مفتاحه بنفسه ويشتغل على قاعدة بياناته الخاصة (شوف قسم 5).
-
-ولو جهاز واحد بس هو اللي مستضيف التطبيق للكل (شوف قسم 6)، المفتاح مطلوب **على جهاز المستضيف بس**.
-
----
-
-## 4. سير العمل اليومي — إزاي نشتغل سوا من غير ما نبوّظ شغل بعض
-
-### القاعدة الأولى: محدش يشتغل على `main` مباشرة
-
-كل تغيير — مهما كان صغير — يتعمل على **Branch** لوحده، وبعدين يتوحّد في `main` عن طريق **Pull Request** يراجعه حد تاني من التيم.
-
-### قبل ما تبدأ شغل كل مرة
-
-جيب آخر تحديثات من التيم الأول:
-- **GitHub Desktop:** دوس **Fetch origin** وبعدين **Pull origin** (وانت على فرع `main`).
-- **أو بالأوامر:**
-  ```powershell
-  git checkout main
-  git pull
-  ```
-
-### اعمل Branch للشغل بتاعك
-
-- **GitHub Desktop:** دوس على **Current Branch** فوق ← **New Branch** ← اكتب اسم واضح، مثلًا `feature/add-customer-search` أو `fix/login-error`.
-- **أو بالأوامر:**
-  ```powershell
-  git checkout -b feature/اسم-الميزة
-  ```
-
-### اشتغل، وبعدين Commit و Push
-
-- **GitHub Desktop:** البرنامج بيوريك الملفات اللي اتغيرت على الشمال، اكتب وصف واضح للتغيير تحت، ودوس **Commit**، وبعدين **Push origin**.
-- **أو بالأوامر:**
-  ```powershell
-  git add .
-  git commit -m "وصف واضح للتغيير"
-  git push -u origin feature/اسم-الميزة
-  ```
-
-**رسالة الـ Commit:** قصيرة وواضحة، بصيغة الأمر، ويفضّل تبدأ ببادئة توضح نوع التغيير: `fix:` لتصليح، `feature:` لميزة جديدة، `docs:` لوثائق، `test:` لاختبارات — مثلًا: `fix: hall delete blocked message shows counts`. كل Commit يبقى تغيير منطقي واحد، مش كذا حاجة ملهاش علاقة ببعض.
-
-### إيه اللي يتكتب في الـ Pull Request
-
-- **الهدف:** إيه المشكلة أو المهمة اللي التغيير ده بيحلها (ولو فيه رقم قرار زي A-90 أو متطلب زي FR-026، اكتبه).
-- **إيه اللي اتغيّر:** ملخص مختصر للملفات والمنطق اللي اتعدّل.
-- **الاختبارات:** نتيجة تشغيل الاختبارات قبل فتح الـ PR (لازم تكون خضرا — شوف قسم 8)، وأي اختبار جديد اتضاف.
-- **خلي التغيير مركّز:** الـ PR الواحد يبقى موضوع واحد بس، من غير تعديلات ملهاش علاقة، عشان المراجعة تبقى سهلة.
-
-### افتح Pull Request
-
-- **GitHub Desktop:** من **Branch ← Create Pull Request** — بيفتح المتصفح على GitHub، اكتب وصف مختصر للتغيير ودوس Create.
-- **أو من موقع GitHub:** هتلاقي زرار **Compare & pull request** ظاهر على صفحة الريبو بعد الـ Push.
-- **حد تاني من التيم يراجع** التغييرات وبعدين يعمل **Merge**. صاحب التغيير نفسه ميدمجش لنفسه لو فيه حد تاني متاح يراجع.
-
-### لو حصل Conflict (تعارض)
-
-لو اتنين عدّلوا نفس السطر في نفس الملف، Git هيقول فيه Conflict:
-- **GitHub Desktop:** بيوريك الملفات المتعارضة، افتحها (ممكن في VS Code) واختار الصح بنفسك، وبعدين اعمل Commit.
-- **أو بالأوامر:** افتح الملف، هتلاقي علامات `<<<<<<<` و `=======` و `>>>>>>>` — امسح الغلط وسيب الصح، وبعدين `git add` و `git commit`.
-
-**عشان نقلّل التعارضات:** كل واحد يشتغل على **جزء مختلف** (ملفات مختلفة) على قد ما نقدر، وكل واحد يعمل Pull قبل ما يبدأ شغل، و Push أول بأول.
-
----
-
-## 5. حاجات مش بتتشارك على GitHub
-
-الملفات دي في `.gitignore` ومش بتترفع — كل واحد بياناته وملفاته لوحده:
-
-- قاعدة البيانات: `data/wedding_hall.db` (وأي ملف `*.db`)
-- مجلد البيئة الافتراضية: `.venv`
-- الملفات المرفوعة: `storage/uploads/`
-- النسخ الاحتياطية: `storage/backups/`
-- التقارير المولّدة: `reports/`
-
-يعني: **اللي بتعمله على جهازك من قاعات وحجوزات وعملاء، باقي التيم مش هيشوفه** — كل واحد شغال على بياناته التجريبية الخاصة. لو عايزين نشتغل على نفس البيانات، شوف قسم 6.
-
----
-
-## 6. نسخة واحدة مشتركة (اختياري)
-
-لو عايزين نستخدم التطبيق سوا على نفس البيانات (مش كل واحد على نسخته):
-
-1. واحد بس يشغّل السيرفر على جهازه بالأمر ده:
-   ```powershell
-   python main.py --lan
-   ```
-2. يجيب الـ IP بتاع جهازه من `ipconfig` (سطر IPv4 Address).
-3. باقي التيم يفتحوا من المتصفح: `http://<IP-الجهاز>:7860`
-4. كل واحد يدخل بحسابه ودوره — ودي الحالة الوحيدة اللي المفتاح مطلوب فيها على جهاز المستضيف بس.
-
-> **ملاحظة:** التطبيق حاليًا مفيهوش شاشة لإنشاء حسابات مستخدمين جداد — الحسابات الموجودة هي الخمسة التجريبيين اللي تحت. لو كل واحد عايز حساب باسمه، دي إضافة هتتعمل.
-
----
-
-## 7. الحسابات التجريبية
-
-| الدور | اسم المستخدم | كلمة السر |
-|---|---|---|
-| Owner | `owner` | `Owner123!` |
-| Manager | `manager` | `Manager123!` |
-| Receptionist | `receptionist` | `Reception123!` |
-| Accountant | `accountant` | `Account123!` |
-| Staff | `staff` | `Staff123!` |
-
-- دي حسابات **تجريبية للتطوير بس** — كلمات السر دي لازم تتغيّر قبل أي استخدام حقيقي.
-- كل واحد يشتغل بالدور المناسب للي بيعمله (مثلًا: تجربة الحجز بالـ Receptionist، والتقارير بالـ Accountant).
-- **ممنوع** تشارك حساب الـ Owner وكلمة سره برّه التيم.
-
----
-
-## 8. الاختبارات — قبل ما تفتح Pull Request
-
-قبل ما تبعت شغلك للمراجعة، اتأكد إن الاختبارات كلها خضرا:
-
-```powershell
-.venv\Scripts\activate
-python -m unittest discover -s tests
-python tests/test_console.py
-```
-
-- لازم كل الاختبارات تنجح. لو كسرت اختبار موجود، صلّح الكود مش الاختبار — ولو شايف إن الاختبار نفسه غلط، ناقش ده مع التيم الأول.
-- أي ميزة جديدة لازم يكون معاها اختبار ليها.
-
----
-
-## 9. قواعد الكود
-
-- **حافظ على الأسلوب الموجود:** نفس أسماء المتغيرات والدوال والتنسيق، وغيّر بس اللي طلبك محتاجه.
-- الكود متقسّم 3 طبقات: `data` (قاعدة البيانات) / `logic` (قواعد الشغل) / `ui` (الواجهة). طبقة الـ `logic` مبتستوردش Gradio أبدًا، والـ `ui` بتستدعي الـ `logic` بس.
-- أي استعلام SQL لازم يكون **Parameterized** (علامات `?` مش تنسيق نصي) — عشان الحماية من SQL Injection.
-- متكتبش كود وهمي أو أزرار مش شغالة — أي حاجة في الواجهة لازم تكون شغالة فعلًا ومحفوظة في قاعدة البيانات.
-- التواريخ بتتخزن **Local Time** (بتوقيت القاهرة) — متخلطش بين UTC والوقت المحلي.
-
----
-
-## 10. مين المسؤول عن إيه؟
-
-| المهمة | المسؤول |
+| Pattern | What it is |
 |---|---|
-| إضافة Collaborators وإدارة الريبو | أحمد (صاحب الريبو) |
-| مراجعة ودمج الـ Pull Requests | أي عضو تاني غير صاحب التغيير |
-| تأكيد متطلبات الدكتور (الموضوع، موعد التسليم، طريقة التسليم) | أحمد |
-| البيانات الحقيقية للقاعة (الأسعار، القاعات) | تُستبدل مكان بيانات الـ EXAMPLE التجريبية قبل التسليم |
+| `*.db`, `*.db-wal`, `*.db-shm` | The SQLite database and its journal files (real user data) |
+| `__pycache__/`, `*.pyc` | Python bytecode cache |
+| `.venv/` | Local virtual environment |
+| `exports/`, `*.csv` | Locally exported report files |
 
----
+Before your first commit, run `git status` and confirm it shows only the
+files you actually changed.
 
-## 11. لو حصلت مشكلة
+## Updating documentation
 
-| المشكلة | الحل |
-|---|---|
-| التطبيق مش بيشتغل وبيقول مفيش مفتاح أو المفتاح غلط | اتأكد إن `WEDDING_HALL_ENCRYPTION_KEY` متظبط بقيمة المفتاح الـ 44 حرف **بس** (من غير `WEDDING_HALL_ENCRYPTION_KEY=` في الأول)، واقفل PowerShell وافتح واحدة جديدة |
-| `git clone` بيقول Authentication failed | كلمة سر الحساب العادية مش بتشتغل مع Git — استخدم GitHub Desktop (بيسجّل دخول من المتصفح) أو `gh auth login` أو Personal Access Token |
-| دخلت كلمة السر 5 مرات غلط والحساب اتقفل | استنى 15 دقيقة وحاول تاني (في قفل تلقائي بعد 5 محاولات غلط) |
-| قاعة أو بيانات اختفت بعد ما قفلت التطبيق | **متمسحش أي حاجة من مجلد `data/`** — ملف `wedding_hall.db` هو قاعدة البيانات كلها، ومسحه بيمسح كل حاجة. استخدم **Backup & Restore** من جوه التطبيق (تبويب الـ Owner) قبل أي خطوة خطرة |
-| كلمة السر `Owner123!` مش شغالة | اتأكد إن في **علامة تعجب `!`** في الآخر، وإن الكيبورد إنجليزي وانت بتكتبها |
+- If a change alters behavior, update the matching document in the same PR:
+  `docs/REQUIREMENTS.md` for requirements, `docs/DATABASE_DESIGN.md` for
+  the schema, `TEAM_PLAN.md` for the learning roadmap.
+- If a change alters the ERD or the Mapping, regenerate the diagrams from
+  the `.mmd` sources (see `docs/diagrams/.mmdc-puppeteer.json` for the
+  render config) and commit the `.mmd`, `.png`, and `.svg` together.
+  The ERD and the Mapping must match `schema.sql` exactly — any difference
+  between a diagram and the schema is a defect, not a shortcut.
+- Keep the diagrams simple enough for any team member to redraw on paper
+  and explain in the discussion.
+
+## Questions that are still open
+
+Do not invent answers to the open questions in `docs/REQUIREMENTS.md`
+§11 (OQ-01–OQ-05): topic acceptance, Tkinter vs. Gradio, deadline and
+grading, delivery format, and UI language. If your work depends on one of
+them, ask in the team group and record the answer in the requirements
+document — do not silently decide it in code.

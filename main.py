@@ -1,28 +1,21 @@
-"""Thin launcher: ``python main.py`` (project root).
+"""Wedding Hall Management System (Tkinter Desktop Edition) — entry point.
 
-Delegates to wedding_hall_system.__main__.py. Keep this file short —
-no business logic, no UI code here (SRS §16.5).
+Run:  python3 main.py        (Linux / macOS)
+       python main.py         (Windows)
+
+This is a desktop program: it opens one Tkinter window and stores its
+data in ``wedding_hall.db`` next to this file (created on first launch).
+No demo data is seeded automatically, no browser and no server are used.
 """
+
 from __future__ import annotations
 
-import os
-import sys
-from pathlib import Path
+from gui import run
 
-os.environ["NO_PROXY"] = "localhost,127.0.0.1"
-os.environ["no_proxy"] = "localhost,127.0.0.1"
 
-# Run Gradio fully offline: Gradio is a Hugging Face product and its
-# bundled huggingface_hub otherwise contacts huggingface.co (version /
-# telemetry traffic the project does not need). These must be set before
-# importing Gradio. setdefault: a user can opt back into online mode.
-os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+def main() -> int:
+    return run()
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from wedding_hall_system.__main__ import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
