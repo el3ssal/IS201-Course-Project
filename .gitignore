@@ -1,22 +1,8 @@
-# Python
 __pycache__/
-*.py[cod]
+*.pyc
 .venv/
-venv/
-
-# Project data (never committed)
 *.db
 *.db-wal
 *.db-shm
-data/wedding_hall.db*
-reports/*
-!reports/.gitkeep
-storage/uploads/*
-!storage/uploads/.gitkeep
-storage/backups/*
-!storage/backups/.gitkeep
-
-# OS / editors
-.DS_Store
-Thumbs.db
-.vscode/
+exports/
+*.csv
