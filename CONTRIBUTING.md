@@ -41,12 +41,12 @@ this edition deliberately does not.)
 **Get the code:**
 
 ```bash
-git clone <repository-url>
-cd is-project-desktop
+git clone https://github.com/el3ssal/IS_Project.git
+cd IS_Project
 ```
 
-Replace `<repository-url>` with the URL the team agrees on. Do not guess
-it — ask in the team group if you do not have it.
+The default branch (`main`) is the desktop edition. No extra checkout
+is needed.
 
 ## Running the program
 
@@ -120,20 +120,20 @@ even if it works.
 
 ## Git workflow
 
-**Branch: `desktop-tkinter` (to be created only on Ahmed's authorization).
-No pushes without authorization.**
+**Base branch: `main`. No pushes without authorization.**
 
-The desktop edition is developed on the `desktop-tkinter` branch. That
-branch does not exist on GitHub yet, and it must be created only when
-Ahmed authorizes it. Until then, all work stays local. Never push to
-`main`, and never push anything to GitHub without Ahmed's explicit
-go-ahead.
+The desktop edition lives on `main` (the `desktop-tkinter` branch was
+merged into `main` via PR #3). All new work starts from `main`, on a
+short-lived branch, and returns to `main` through a Pull Request.
+Direct pushes to `main` are Ahmed's decision only — the team works
+through branches and Pull Requests, and nobody pushes anything to
+GitHub without Ahmed's explicit go-ahead.
 
-**Branch naming.** Work on a short-lived branch off `desktop-tkinter`,
+**Branch naming.** Work on a short-lived branch off `main`,
 named after the work, for example:
 
 ```bash
-git checkout desktop-tkinter
+git checkout main
 git pull
 git checkout -b fix/booking-date-validation
 git checkout -b feature/payments-report-csv
@@ -152,7 +152,7 @@ commit; do not bundle a rename and a behavior change in the same commit.
 
 1. Run the full test suite (`python3 test_console.py`) — it must be
    `8/8` green. A PR with a failing test is not reviewed.
-2. Push the branch and open a Pull Request against `desktop-tkinter`.
+2. Push the branch and open a Pull Request against `main`.
 3. In the PR description, say what changed, which requirement it covers
    (for example `FR-32`, `BR-01`), and what you tested.
 4. At least one other team member reviews before merging. The reviewer
@@ -163,10 +163,10 @@ commit; do not bundle a rename and a behavior change in the same commit.
 **Handling conflicts.** If your branch conflicts with `desktop-tkinter`:
 
 ```bash
-git checkout desktop-tkinter
+git checkout main
 git pull
 git checkout <your-branch>
-git merge desktop-tkinter
+git merge main
 ```
 
 Resolve each conflict in favor of the correct behavior (not just the
