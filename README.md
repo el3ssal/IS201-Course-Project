@@ -145,15 +145,10 @@ check at the same time.
 
 ```text
 main.py            # entry point — opens the Tkinter window
-gui.py             # application shell (sidebar, screens, status bar)
-gui_common.py      # shared helpers (money, dialogs, Treeview)
-gui_dashboard.py   # Dashboard screen
-gui_customers.py   # Customers screen
-gui_halls.py       # Halls screen
-gui_catalog.py     # Packages & Services screen
-gui_bookings.py    # Bookings screen
-gui_payments.py    # Payments screen
-gui_reports.py     # Search & Reports screen
+gui.py             # presentation tier in ONE file (TA W10 pattern):
+                   # app shell + shared helpers + the 7 screens
+                   # (Dashboard, Customers, Halls, Packages & Services,
+                   #  Bookings, Payments, Search & Reports)
 database.py        # Database class (SQLite connection, transactions)
 models.py          # Model classes + ValidationError
 service.py         # Business logic (pricing, availability, payments)

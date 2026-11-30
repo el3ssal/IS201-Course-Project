@@ -82,8 +82,7 @@ first.
 | `database.py` | Data tier — connections, `PRAGMA foreign_keys = ON`, placeholders |
 | `models.py` | Models — `Customer`, `Hall`, `Package`, `Service`, `Booking`, `Payment`, `ValidationError` |
 | `service.py` | Logic tier — all business rules (BR-01–BR-18), pricing, availability, reports, CSV export |
-| `gui.py` | Presentation tier — app shell: main window, sidebar, 7 screens, status bar; assembles the screens and the six services |
-| `gui_dashboard.py`, `gui_customers.py`, `gui_halls.py`, `gui_catalog.py`, `gui_bookings.py`, `gui_payments.py`, `gui_reports.py`, `gui_common.py` | Presentation tier — one screen module per tab (`gui_common.py` holds shared widgets/helpers) |
+| `gui.py` | Presentation tier — the whole GUI in ONE file (TA W10 pattern): app shell (main window, sidebar, 7 screens, status bar), shared helpers (money, dialogs, Treeview) and the seven screens; assembles the screens and the six services |
 | `test_console.py` | Console tests (8 scenarios) against an in-memory database |
 | `docs/REQUIREMENTS.md` | Full specification (FR-01–FR-51, BR-01–BR-18, V-01–V-14) |
 | `docs/DATABASE_DESIGN.md` | Database design (8 tables, relationships, normalization) |
