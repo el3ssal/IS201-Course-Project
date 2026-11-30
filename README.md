@@ -37,7 +37,9 @@ macOS it ships with the standard Python installer.
 
 - **Dashboard** — active halls, upcoming bookings, pending bookings
   and this month's payments, computed live from the database, plus
-  an upcoming-bookings table.
+  an upcoming-bookings table. A "Load Demo Data" button adds the
+  sample dataset (2 halls, 1 customer, 1 package, 2 services) —
+  only into an empty database, and only after a confirmation dialog.
 - **Customers** — full CRUD, search by name or phone, duplicate
   phone prevention (spaces ignored), email format validation, and
   a customer's bookings.
@@ -95,15 +97,9 @@ python main.py
 The first launch creates `wedding_hall.db` next to `main.py`.
 No demo data is seeded automatically and no browser or server is
 involved — this is a desktop program. To try the app with sample
-rows, run once in a Python shell:
-
-```python
-from database import Database, seed_demo_data
-db = Database("wedding_hall.db")
-db.initialize()
-seed_demo_data(db)
-db.close()
-```
+rows, use the "Load Demo Data" button on the Dashboard: it adds
+2 demo halls, 1 demo customer, 1 demo package and 2 demo services,
+only into an empty database and only after a confirmation dialog.
 
 ## Running the tests
 
@@ -144,9 +140,13 @@ check at the same time.
 ## Project structure
 
 ```text
-main.py            # entry point — opens the Tkinter window
+main.py            # entry point — wires the tiers (TA W10 slide 19):
+                   # builds the Database + the six services, passes
+                   # them to App in gui.py, then starts mainloop()
 gui.py             # presentation tier in ONE file (TA W10 pattern):
-                   # app shell + shared helpers + the 7 screens
+                   # App (takes an initialized database + the six
+                   # services, built by main.py) + shared helpers +
+                   # the 7 screens
                    # (Dashboard, Customers, Halls, Packages & Services,
                    #  Bookings, Payments, Search & Reports)
 database.py        # Database class (SQLite connection, transactions)
@@ -160,7 +160,9 @@ docs/              # requirements, database design, diagrams, demo script
 Architecture is three-tier (TA W10 pattern): the GUI calls the
 service layer, the service layer calls the database layer, and
 errors travel upward as `ValidationError`. The GUI never writes
-SQL and the service layer never imports Tkinter.
+SQL and the service layer never imports Tkinter. `main.py` is the
+only file that knows all three tiers: it builds the database,
+then the services, then the GUI (W10 slide 19).
 
 ## Screenshots
 

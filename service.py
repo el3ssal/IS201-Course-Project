@@ -24,7 +24,7 @@ import csv
 import sqlite3
 from datetime import date, datetime
 
-from database import Database
+from database import Database, seed_demo_data
 from models import (
     BOOKING_STATUSES,
     PAYMENT_METHODS,
@@ -1342,3 +1342,16 @@ class ReportService:
             "month": month,
             "upcoming_list": _rows_to_dicts(upcoming_rows),
         }
+
+
+def load_demo_data(db: Database) -> dict[str, list[int]]:
+    """Load the demo dataset into a database (FR-52).
+
+    Logic-tier entry point for the Dashboard's "Load Demo Data"
+    button: the GUI must not reach into the data tier directly (TA
+    W10 tier rule — a tier talks only to the tier directly below
+    it), so the button calls this wrapper and this wrapper calls
+    ``database.seed_demo_data``. The empty-database guard and the
+    confirmation dialog live in the GUI handler, not here.
+    """
+    return seed_demo_data(db)

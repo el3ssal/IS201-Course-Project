@@ -181,6 +181,7 @@ No installments, automatic charges, late fees, or refunds are supported.
 - **FR-49** **Hall Booking Summary:** number of bookings per hall within a selected period.
 - **FR-50** Reports use `JOIN`, `GROUP BY`, `SUM` and `COUNT` as appropriate.
 - **FR-51** CSV export is an explicit academic requirement: `csv` module, `csv.DictWriter`, `newline=""`, UTF-8 with BOM (`utf-8-sig`), file chosen via `tkinter.filedialog.asksaveasfilename()`; the export covers the currently selected report and its filtered results. No Pandas or Excel library is used.
+- **FR-52** **Load Demo Data (Dashboard):** a manual button on the Dashboard loads the demo dataset (2 demo halls, 1 demo customer, 1 demo package and 2 demo services, all named with a `(demo)` suffix, via `seed_demo_data()`); it shows a confirmation dialog first, works only on an empty database (refused with an error when any customer, hall, package, service or booking exists), and never runs automatically on launch.
 
 ## 5. Data Model (summary)
 
@@ -201,7 +202,7 @@ Entities (all with `id INTEGER PRIMARY KEY AUTOINCREMENT` unless a composite key
 
 | Priority | Requirements |
 |---|---|
-| **Must have** | FR-01–FR-51 (all seven modules, price calculation, availability check, 30% deposit rule, CSV export); BR-01–BR-18; V-01–V-14; NFR-01–NFR-06. Without these the system does not meet instructor-deck slide 2. |
+| **Must have** | FR-01–FR-52 (all seven modules, price calculation, availability check, 30% deposit rule, CSV export, demo-data button); BR-01–BR-18; V-01–V-14; NFR-01–NFR-06. Without these the system does not meet instructor-deck slide 2. |
 | **Should have** | Dashboard polish (FR-01–FR-05 are already Must, but extra summary cards are Should); printable booking summary. |
 | **Could have** | Simple single-user login (TA W10 lists login only as a bonus; the approved baseline puts user login out of scope for the initial version — see §3.3 item 20; adding it later needs a team decision, re-analysis Q-05). |
 | **Won't have (this version)** | Everything in §3.3, including quotations, contracts, installments, refunds, RBAC, notifications/audit logs, AI/smart scheduling, multilingual UI, and any web/network feature. |

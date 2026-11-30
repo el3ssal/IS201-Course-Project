@@ -18,7 +18,8 @@ in the sidebar:
 7. Payments screen (FR-42–FR-45)
 8. Search & Reports screen (FR-46–FR-51)
 9. Application shell — the main window, navigation and screen
-   assembly (``class App`` and ``run()``; ``main.py`` calls ``run()``).
+   assembly (``class App``; ``main.py`` builds the database and the
+   six services and passes them to ``App`` — TA W10 slide 19).
 
 Rules this file follows (W10 slides 3, 6, 23): the GUI never writes
 SQL (every screen calls the service layer in ``service.py``), the
@@ -29,12 +30,11 @@ logic tier never imports tkinter, imports go downward only
 
 from __future__ import annotations
 
+import sqlite3
 import tkinter as tk
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from database import Database
 from models import (
     BOOKING_STATUSES,
     HALL_STATUSES,
@@ -42,15 +42,7 @@ from models import (
     SERVICE_PRICING_TYPES,
     ValidationError,
 )
-from service import (
-    BookingService,
-    CatalogService,
-    CustomerService,
-    HallService,
-    PaymentService,
-    ReportService,
-    export_to_csv,
-)
+from service import export_to_csv, load_demo_data
 
 
 ##############################################################################
@@ -217,8 +209,14 @@ class DashboardScreen(ttk.Frame):
         self.info_label = ttk.Label(self, text="")
         self.info_label.pack(anchor=tk.W, padx=10, pady=2)
 
-        refresh_button = ttk.Button(self, text="Refresh", command=self.refresh)
-        refresh_button.pack(anchor=tk.E, padx=10, pady=(2, 10))
+        buttons = ttk.Frame(self)
+        buttons.pack(fill=tk.X, padx=10, pady=(2, 10))
+        demo_button = ttk.Button(buttons, text="Load Demo Data",
+                                 command=self._load_demo_data)
+        demo_button.pack(side=tk.LEFT, padx=2)
+        refresh_button = ttk.Button(buttons, text="Refresh",
+                                    command=self.refresh)
+        refresh_button.pack(side=tk.RIGHT, padx=2)
 
     def refresh(self) -> None:
         """Reload every figure from the database."""
@@ -245,6 +243,41 @@ class DashboardScreen(ttk.Frame):
             self.info_label.config(text=f"{len(rows)} upcoming booking(s).")
         else:
             self.info_label.config(text="No upcoming bookings.")
+
+    def _load_demo_data(self) -> None:
+        """Load the demo dataset into an EMPTY database (FR-52).
+
+        Manual only: nothing is seeded automatically on launch. The
+        guard refuses when the database already holds any rows, so
+        demo data can never duplicate or mix with real data.
+        """
+        if (self.app.customers.list_customers()
+                or self.app.halls.list_halls()
+                or self.app.catalog.list_packages()
+                or self.app.catalog.list_services()
+                or self.app.bookings.list_bookings()):
+            show_error(
+                "Load Demo Data",
+                "The database is not empty — demo data can only be "
+                "loaded into an empty database.")
+            return
+        if not ask_yes_no(
+            "Load Demo Data",
+            "Load the demo data? This adds 2 demo halls, 1 demo "
+            "customer, 1 demo package and 2 demo services. You can "
+            "delete them afterwards from their screens."):
+            return
+        try:
+            load_demo_data(self.app.db)
+        except (ValidationError, sqlite3.IntegrityError) as exc:
+            show_error("Load Demo Data", str(exc))
+            return
+        self.app.refresh_all()
+        show_info(
+            "Load Demo Data",
+            "Demo data loaded: 2 halls, 1 customer, 1 package and "
+            "2 services.")
+        self.app.status("Demo data loaded.")
 
 
 ##############################################################################
@@ -2103,22 +2136,29 @@ SCREENS = [
 
 
 class App:
-    """The running application: services + the seven screens."""
+    """The running application: services + the seven screens.
 
-    def __init__(self, root: tk.Tk, db_path: str | Path) -> None:
+    The database and the six services are built by ``main.py`` (the
+    only file that knows all three tiers, TA W10 slide 19) and passed
+    in here — this class only assembles the window and the screens.
+    """
+
+    def __init__(self, root: tk.Tk, db: Database, *, customers: CustomerService,
+                 halls: HallService, catalog: CatalogService,
+                 bookings: BookingService, payments: PaymentService,
+                 reports: ReportService) -> None:
         self.root = root
         self.root.title("Wedding Hall Management System")
         self.root.geometry("1200x750")
 
-        # -- services (bottom-up: database first, then the logic) --
-        self.db = Database(db_path)
-        self.db.initialize()
-        self.customers = CustomerService(self.db)
-        self.halls = HallService(self.db)
-        self.catalog = CatalogService(self.db)
-        self.bookings = BookingService(self.db)
-        self.payments = PaymentService(self.db)
-        self.reports = ReportService(self.db)
+        # -- services, built by main.py and handed in (bottom-up) --
+        self.db = db
+        self.customers = customers
+        self.halls = halls
+        self.catalog = catalog
+        self.bookings = bookings
+        self.payments = payments
+        self.reports = reports
 
         self._apply_style()
 
@@ -2202,18 +2242,3 @@ class App:
             self.db.close()
         finally:
             self.root.destroy()
-
-
-def run(db_path: str | Path | None = None) -> int:
-    """Create the window, build the app and start the main loop.
-
-    The database file lives next to this module (``wedding_hall.db``)
-    and is created on first launch. No demo data is seeded and no
-    browser or server is involved — this is a desktop program.
-    """
-    if db_path is None:
-        db_path = Path(__file__).with_name("wedding_hall.db")
-    root = tk.Tk()
-    App(root, db_path)
-    root.mainloop()
-    return 0

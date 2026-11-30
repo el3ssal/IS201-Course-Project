@@ -77,14 +77,14 @@ first.
 
 | File | Layer / role |
 |---|---|
-| `main.py` | Entry point — creates the `Tk()` window and starts `mainloop()` |
+| `main.py` | Entry point — wires the three tiers (TA W10 slide 19): builds the `Database`, the six services, and `App` from `gui.py`, then starts `mainloop()` |
 | `schema.sql` | Database schema (8 tables) — the only place SQL DDL lives |
 | `database.py` | Data tier — connections, `PRAGMA foreign_keys = ON`, placeholders |
 | `models.py` | Models — `Customer`, `Hall`, `Package`, `Service`, `Booking`, `Payment`, `ValidationError` |
 | `service.py` | Logic tier — all business rules (BR-01–BR-18), pricing, availability, reports, CSV export |
-| `gui.py` | Presentation tier — the whole GUI in ONE file (TA W10 pattern): app shell (main window, sidebar, 7 screens, status bar), shared helpers (money, dialogs, Treeview) and the seven screens; assembles the screens and the six services |
+| `gui.py` | Presentation tier — the whole GUI in ONE file (TA W10 pattern): app shell (main window, sidebar, 7 screens, status bar), shared helpers (money, dialogs, Treeview) and the seven screens; `App` takes an initialized database + the six services from `main.py` (no `run()` — `main.py` does the wiring) |
 | `test_console.py` | Console tests (8 scenarios) against an in-memory database |
-| `docs/REQUIREMENTS.md` | Full specification (FR-01–FR-51, BR-01–BR-18, V-01–V-14) |
+| `docs/REQUIREMENTS.md` | Full specification (FR-01–FR-52, BR-01–BR-18, V-01–V-14) |
 | `docs/DATABASE_DESIGN.md` | Database design (8 tables, relationships, normalization) |
 | `docs/diagrams/` | Diagrams: ERD, Mapping, Use Case, Activity, Sequence, DFD (`.mmd` + `.png` + `.svg`) |
 
@@ -116,6 +116,21 @@ even if it works.
 10. **Never delete the database file.** `wedding_hall.db` holds real data;
     deleting it is data loss, not cleanup. Local database files are
     gitignored and must never be pushed (see below).
+
+## Demo data (sample data for the TA rubric)
+
+- The app never seeds demo data automatically. The only way to load
+  sample rows is the **Load Demo Data** button on the Dashboard.
+- The button refuses when the database is not empty (any customer,
+  hall, package, service or booking exists) and asks for confirmation
+  first. It calls `load_demo_data()` in `service.py` (a one-line
+  wrapper around `seed_demo_data()` in `database.py`), which inserts
+  2 demo halls, 1 demo customer, 1 demo package and 2 demo services
+  (all named with a `(demo)` suffix) and raises
+  `sqlite3.IntegrityError` if run twice.
+- Demo rows are ordinary rows: delete them from their screens like
+  any other data. Never call `load_demo_data()` from `main.py` or
+  from `App.__init__`.
 
 ## Git workflow
 
