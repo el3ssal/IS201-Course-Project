@@ -1,0 +1,21 @@
+%% Activity Diagram — Create Booking (UC-03, the main flow of the app)
+%% Reads top to bottom. Diamonds are decisions; every rejection shows a
+%% clear error message and returns to the form — nothing is saved.
+flowchart TD
+    Start((Start)) --> Open["Open the Bookings tab"]
+    Open --> PickCustomer["Select a customer<br/>(must exist)"]
+    PickCustomer --> PickHall["Select an Active hall"]
+    PickHall --> PickPackage["Select an Active package"]
+    PickPackage --> EnterDetails["Enter event date, start/end times,<br/>guests, extra services, discount"]
+    EnterDetails --> Calc["Calculate price<br/>itemized breakdown is shown"]
+    Calc --> Valid{"All validations pass?<br/>V-01 to V-14"}
+    Valid -- "No: e.g. over capacity,<br/>past date, discount > 20%" --> Err1["Show error message<br/>(messagebox.showerror)"]
+    Err1 --> EnterDetails
+    Valid -- "Yes" --> Avail["Check availability<br/>half-open interval [start, end)"]
+    Avail --> Free{"Hall free for<br/>that date and time?"}
+    Free -- "No: overlapping booking" --> Err2["Show error: hall already booked<br/>for that time"]
+    Err2 --> EnterDetails
+    Free -- "Yes (adjacent slots are OK)" --> Save["Save booking in one transaction<br/>BEGIN IMMEDIATE: re-check availability,<br/>then INSERT booking + services"]
+    Save --> Created["Booking created as Pending<br/>prices frozen at booking time"]
+    Created --> Note["Note: the booking becomes Confirmed<br/>only after payments reach the 30% deposit<br/>(see the Payments flow, UC-04)"]
+    Note --> End((End))

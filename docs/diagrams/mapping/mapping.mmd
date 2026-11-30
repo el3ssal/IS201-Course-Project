@@ -1,0 +1,18 @@
+flowchart TD
+    customers["customers<br/><u>id</u> PK<br/>name<br/>phone UNIQUE<br/>email<br/>address<br/>notes<br/>created_at"]
+    halls["halls<br/><u>id</u> PK<br/>name UNIQUE<br/>capacity<br/>base_price<br/>status<br/>facilities"]
+    packages["packages<br/><u>id</u> PK<br/>name UNIQUE<br/>description<br/>base_price<br/>included_guests<br/>extra_guest_price<br/>min_duration_minutes<br/>is_active"]
+    services["services<br/><u>id</u> PK<br/>name UNIQUE<br/>description<br/>unit_price<br/>pricing_type<br/>is_active"]
+    package_services["package_services<br/><u>package_id</u> PK, FK<br/><u>service_id</u> PK, FK"]
+    bookings["bookings<br/><u>id</u> PK<br/>customer_id FK<br/>hall_id FK<br/>package_id FK<br/>event_date<br/>start_time<br/>end_time<br/>guests<br/>status<br/>hall_price_at_booking<br/>package_price_at_booking<br/>extra_guest_cost_at_booking<br/>discount_percent<br/>total_price<br/>notes<br/>created_at"]
+    booking_services["booking_services<br/><u>booking_id</u> PK, FK<br/><u>service_id</u> PK, FK<br/>quantity<br/>unit_price_at_booking<br/>line_total_at_booking"]
+    payments["payments<br/><u>id</u> PK<br/>booking_id FK<br/>amount<br/>method<br/>paid_at<br/>note"]
+
+    customers -->|customer_id| bookings
+    halls -->|hall_id| bookings
+    packages -->|package_id| bookings
+    packages -->|package_id| package_services
+    services -->|service_id| package_services
+    bookings -->|booking_id| booking_services
+    services -->|service_id| booking_services
+    bookings -->|booking_id| payments

@@ -1,0 +1,82 @@
+erDiagram
+    customers ||--o{ bookings : "makes"
+    halls ||--o{ bookings : "hosts"
+    packages ||--o{ bookings : "used in"
+    packages ||--o{ package_services : "includes"
+    services ||--o{ package_services : "included in"
+    bookings ||--o{ booking_services : "has"
+    services ||--o{ booking_services : "added to"
+    bookings ||--o{ payments : "paid by"
+
+    customers {
+        int id PK "AUTOINCREMENT"
+        string name "NOT NULL"
+        string phone "NOT NULL, UNIQUE"
+        string email "optional, CHECK format OR NULL"
+        string address "optional"
+        string notes "optional"
+        string created_at "NOT NULL, DEFAULT local ISO"
+    }
+    halls {
+        int id PK "AUTOINCREMENT"
+        string name "NOT NULL, UNIQUE"
+        int capacity "NOT NULL, CHECK > 0"
+        int base_price "NOT NULL, CHECK >= 0, piasters"
+        string status "NOT NULL, DEFAULT Active"
+        string facilities "optional"
+    }
+    packages {
+        int id PK "AUTOINCREMENT"
+        string name "NOT NULL, UNIQUE"
+        string description "optional"
+        int base_price "NOT NULL, CHECK >= 0, piasters"
+        int included_guests "NOT NULL, DEFAULT 0, CHECK >= 0"
+        int extra_guest_price "NOT NULL, DEFAULT 0, CHECK >= 0, piasters"
+        int min_duration_minutes "NOT NULL, CHECK > 0"
+        int is_active "NOT NULL, DEFAULT 1, CHECK IN (0,1)"
+    }
+    services {
+        int id PK "AUTOINCREMENT"
+        string name "NOT NULL, UNIQUE"
+        string description "optional"
+        int unit_price "NOT NULL, CHECK >= 0, piasters"
+        string pricing_type "NOT NULL, per_event or per_guest"
+        int is_active "NOT NULL, DEFAULT 1, CHECK IN (0,1)"
+    }
+    package_services {
+        int package_id PK,FK "NOT NULL"
+        int service_id PK,FK "NOT NULL"
+    }
+    bookings {
+        int id PK "AUTOINCREMENT"
+        int customer_id FK "NOT NULL"
+        int hall_id FK "NOT NULL"
+        int package_id FK "NOT NULL"
+        string event_date "NOT NULL, YYYY-MM-DD"
+        string start_time "NOT NULL, HH:MM"
+        string end_time "NOT NULL, HH:MM"
+        int guests "NOT NULL, CHECK > 0"
+        string status "NOT NULL, DEFAULT Pending"
+        int hall_price_at_booking "NOT NULL, CHECK >= 0, piasters, frozen"
+        int package_price_at_booking "NOT NULL, CHECK >= 0, piasters, frozen"
+        int extra_guest_cost_at_booking "NOT NULL, DEFAULT 0, CHECK >= 0, piasters, frozen"
+        int discount_percent "NOT NULL, DEFAULT 0, CHECK 0-20"
+        int total_price "NOT NULL, CHECK >= 0, piasters"
+        string notes "optional"
+        string created_at "NOT NULL, DEFAULT local ISO"
+    }
+    booking_services {
+        int booking_id PK,FK "NOT NULL"
+        int service_id PK,FK "NOT NULL"
+        int quantity "NOT NULL, DEFAULT 1, CHECK > 0"
+        int unit_price_at_booking "NOT NULL, CHECK >= 0, piasters, frozen"
+        int line_total_at_booking "NOT NULL, CHECK >= 0, piasters, frozen"
+    }
+    payments {
+        int id PK "AUTOINCREMENT"
+        int booking_id FK "NOT NULL"
+        int amount "NOT NULL, CHECK > 0, piasters"
+        string method "NOT NULL, Cash, Bank transfer or Card"
+        string paid_at "NOT NULL, DEFAULT local ISO"
+        string note "optional"
+    }

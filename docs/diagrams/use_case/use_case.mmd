@@ -1,0 +1,37 @@
+%% Use Case Diagram — Wedding Hall Management System (Tkinter Desktop Edition)
+%% One actor only: the hall staff member, single user, desktop app.
+%% Mermaid has no native use-case shape, so use cases are drawn as
+%% stadium nodes inside the system boundary, the actor as a person node.
+flowchart LR
+    Staff["👤 Hall Staff<br/>(single user)"]
+
+    subgraph System["Wedding Hall Management System — Tkinter Desktop"]
+        direction TB
+        UC1(["View Dashboard"])
+        UC2(["Manage Customers"])
+        UC3(["Manage Halls"])
+        UC4(["Manage Packages & Services"])
+        UC5(["Create Booking"])
+        UC6(["Check Hall Availability"])
+        UC7(["Calculate Price (itemized)"])
+        UC8(["Record Payment"])
+        UC9(["Cancel Booking"])
+        UC10(["Search Bookings"])
+        UC11(["View Reports"])
+        UC12(["Export Report to CSV"])
+    end
+
+    Staff --> UC1
+    Staff --> UC2
+    Staff --> UC3
+    Staff --> UC4
+    Staff --> UC5
+    Staff --> UC8
+    Staff --> UC9
+    Staff --> UC10
+    Staff --> UC11
+    Staff --> UC12
+
+    UC5 -. "includes" .-> UC6
+    UC5 -. "includes" .-> UC7
+    UC11 -. "includes" .-> UC12

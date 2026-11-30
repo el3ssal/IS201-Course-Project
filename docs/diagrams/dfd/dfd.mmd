@@ -1,0 +1,44 @@
+%% Data Flow Diagram (Level 1) — Wedding Hall Management System (Tkinter Desktop Edition)
+%% Squares: external entity. Rounded boxes: processes. Cylinders: data stores.
+%% Every flow is labelled with what actually travels on it.
+flowchart LR
+    Staff["Hall Staff<br/>(single user)"]
+
+    subgraph Processes["Processes"]
+        direction TB
+        P1["1.0 Manage catalog<br/>customers, halls,<br/>packages, services"]
+        P2["2.0 Create booking<br/>price + availability check"]
+        P3["3.0 Record payment<br/>balance + 30% deposit rule"]
+        P4["4.0 Search & reports<br/>+ CSV export"]
+    end
+
+    subgraph Stores["Data stores (SQLite — wedding_hall.db)"]
+        direction TB
+        D1[("D1 Catalog<br/>customers, halls,<br/>packages, services,<br/>package_services")]
+        D2[("D2 Bookings<br/>bookings,<br/>booking_services")]
+        D3[("D3 Payments<br/>payments")]
+    end
+
+    Staff -- "customer / hall /<br/>package / service data" --> P1
+    P1 -- "save / read" --> D1
+    P1 -- "catalog lists" --> Staff
+
+    Staff -- "booking request<br/>(customer, hall, package,<br/>date, times, guests)" --> P2
+    P2 -- "read hall, package,<br/>services, prices" --> D1
+    P2 -- "read existing bookings<br/>for availability check" --> D2
+    P2 -- "save booking + frozen prices" --> D2
+    P2 -- "itemized price breakdown" --> Staff
+    P2 -- "booking created (Pending)" --> Staff
+
+    Staff -- "payment (booking,<br/>amount, method)" --> P3
+    P3 -- "read total + total paid" --> D2
+    P3 -- "save payment (append-only)" --> D3
+    P3 -- "update status to Confirmed<br/>when 30% deposit reached" --> D2
+    P3 -- "new balance + status" --> Staff
+
+    Staff -- "search criteria /<br/>report + period filters" --> P4
+    P4 -- "read catalog, bookings, payments" --> D1
+    P4 -- "read bookings" --> D2
+    P4 -- "read payments" --> D3
+    P4 -- "search results / report rows" --> Staff
+    P4 -- "CSV file" --> Staff
