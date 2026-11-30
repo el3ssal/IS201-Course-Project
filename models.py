@@ -65,14 +65,22 @@ def is_valid_email(email: str) -> bool:
 
 
 def is_valid_date(value: str) -> bool:
-    """True when ``value`` is a real calendar date in ``YYYY-MM-DD`` form."""
+    """True when ``value`` is a real calendar date in canonical ``YYYY-MM-DD`` form.
+
+    Parsing alone is not enough: ``datetime.strptime`` accepts
+    non-zero-padded input such as ``"2026-2-1"``, so the parsed date
+    is formatted back and must match the input exactly. Non-strings
+    are invalid, never an exception.
+    """
     from datetime import datetime
 
+    if not isinstance(value, str):
+        return False
     try:
-        datetime.strptime(value, "%Y-%m-%d")
+        parsed = datetime.strptime(value, "%Y-%m-%d")
     except ValueError:
         return False
-    return True
+    return parsed.strftime("%Y-%m-%d") == value
 
 
 def is_valid_time(value: str) -> bool:

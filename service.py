@@ -947,6 +947,8 @@ class BookingService:
         hall, package, guests, discount and services are frozen, but
         the date/time (with a fresh availability check) and the notes
         may still change, and the booking can still be cancelled.
+        Such a non-price edit never re-prices: the stored total and
+        all frozen snapshots are kept exactly (BR-07).
         A cancelled booking cannot be edited at all.
         """
         allowed = {"customer_id", "hall_id", "package_id", "event_date",
@@ -967,6 +969,7 @@ class BookingService:
                 "SELECT COUNT(*) AS n FROM payments WHERE booking_id = ?",
                 (booking_id,),
             )["n"] > 0
+            changed: set[str] = set()
             if has_payments:
                 # Plain price-affecting fields: block when the new value
                 # differs from the stored one. ("services" is compared
@@ -991,6 +994,13 @@ class BookingService:
                         "details cannot be changed "
                         f"({', '.join(sorted(changed))})."
                     )
+            # Frozen price (BR-06/BR-07): a paid booking whose
+            # price-affecting details did not change keeps its agreed
+            # total and every frozen snapshot exactly — the catalogue
+            # is never re-read for it, so a later catalogue price
+            # change cannot rewrite the booking through a date/notes
+            # edit. (Unpaid bookings still re-price, as before.)
+            frozen = has_payments and not changed
 
             new = {
                 "customer_id": fields.get("customer_id", booking.customer_id),
@@ -1032,17 +1042,37 @@ class BookingService:
                     f"shorter than the package minimum "
                     f"({package.min_duration_minutes} minutes)."
                 )
-            # Re-price with current catalogue prices (V-02, V-03, V-12, BR-13).
-            if services is None:
-                current_lines = self.db.fetchall(
-                    "SELECT service_id, quantity FROM booking_services"
-                    " WHERE booking_id = ?",
-                    (booking_id,),
-                )
-                services = [(r["service_id"], r["quantity"])
-                            for r in current_lines]
-            price = self._price_for(hall, package, new["guests"], services,
-                                    new["discount_percent"])
+            if frozen:
+                # Re-use the stored snapshots; do not touch the catalogue.
+                price = {
+                    "hall_price": booking.hall_price_at_booking,
+                    "package_price": booking.package_price_at_booking,
+                    "extra_guest_cost": booking.extra_guest_cost_at_booking,
+                    "services": [
+                        {"service_id": r["service_id"],
+                         "quantity": r["quantity"],
+                         "unit_price": r["unit_price_at_booking"],
+                         "line_total": r["line_total_at_booking"]}
+                        for r in self.db.fetchall(
+                            "SELECT service_id, quantity,"
+                            " unit_price_at_booking, line_total_at_booking"
+                            " FROM booking_services WHERE booking_id = ?",
+                            (booking_id,))
+                    ],
+                    "total": booking.total_price,
+                }
+            else:
+                # Re-price with current catalogue prices (V-02, V-03, V-12, BR-13).
+                if services is None:
+                    current_lines = self.db.fetchall(
+                        "SELECT service_id, quantity FROM booking_services"
+                        " WHERE booking_id = ?",
+                        (booking_id,),
+                    )
+                    services = [(r["service_id"], r["quantity"])
+                                for r in current_lines]
+                price = self._price_for(hall, package, new["guests"], services,
+                                        new["discount_percent"])
             # V-14, excluding this booking itself.
             self._check_availability(new["hall_id"], new["event_date"],
                                      new["start_time"], new["end_time"],
@@ -1066,30 +1096,48 @@ class BookingService:
                 raise ValidationError(
                     f"Could not save the booking: {exc}"
                 ) from exc
-            self.db.execute(
-                "DELETE FROM booking_services WHERE booking_id = ?",
-                (booking_id,),
-            )
-            for line in price["services"]:
+            if not frozen:
+                # Only a re-priced booking rewrites its service lines;
+                # a frozen booking keeps its stored lines untouched.
                 self.db.execute(
-                    "INSERT INTO booking_services (booking_id, service_id,"
-                    " quantity, unit_price_at_booking, line_total_at_booking)"
-                    " VALUES (?, ?, ?, ?, ?)",
-                    (booking_id, line["service_id"], line["quantity"],
-                     line["unit_price"], line["line_total"]),
+                    "DELETE FROM booking_services WHERE booking_id = ?",
+                    (booking_id,),
                 )
+                for line in price["services"]:
+                    self.db.execute(
+                        "INSERT INTO booking_services (booking_id, service_id,"
+                        " quantity, unit_price_at_booking, line_total_at_booking)"
+                        " VALUES (?, ?, ?, ?, ?)",
+                        (booking_id, line["service_id"], line["quantity"],
+                         line["unit_price"], line["line_total"]),
+                    )
             return booking_id
 
     def cancel_booking(self, booking_id: int) -> int:
         """Cancel a booking (FR-30). The slot is released (BR-16);
-        historical payments are kept (PAY-08)."""
-        booking = self.get_booking(booking_id)
-        if booking.status == "Cancelled":
-            raise ValidationError(f"Booking #{booking_id} is already cancelled.")
-        self.db.execute(
-            "UPDATE bookings SET status = 'Cancelled' WHERE id = ?",
-            (booking_id,),
-        )
+        historical payments are kept (PAY-08).
+
+        The status read and the status write run inside ONE
+        ``BEGIN IMMEDIATE`` transaction, and the UPDATE only touches
+        a booking that is not already cancelled — so two concurrent
+        cancels cannot both succeed, and a payment racing the cancel
+        is either fully recorded first (then kept, PAY-08) or refused
+        (PAY-03), never silently lost.
+        """
+        with self.db.transaction(immediate=True):
+            booking = self.get_booking(booking_id)
+            if booking.status == "Cancelled":
+                raise ValidationError(
+                    f"Booking #{booking_id} is already cancelled.")
+            cursor = self.db.execute(
+                "UPDATE bookings SET status = 'Cancelled'"
+                " WHERE id = ? AND status != 'Cancelled'",
+                (booking_id,),
+            )
+            if cursor.rowcount != 1:
+                # Another operation cancelled it after our read.
+                raise ValidationError(
+                    f"Booking #{booking_id} is already cancelled.")
         return booking_id
 
 
@@ -1114,13 +1162,22 @@ class PaymentService:
                           method=method, note=note)
         payment.validate()  # PAY-01, method list
         if paid_at is not None:
+            # Strict canonical form: strptime alone would also accept
+            # non-zero-padded input such as "2026-2-1 1:02:03", so the
+            # parsed value is formatted back and must match exactly.
             try:
-                datetime.strptime(paid_at, "%Y-%m-%d %H:%M:%S")
-            except ValueError:
+                parsed_paid_at = datetime.strptime(
+                    paid_at, "%Y-%m-%d %H:%M:%S")
+            except (ValueError, TypeError):
                 raise ValidationError(
                     f"Invalid payment date: {paid_at!r} "
                     "(use YYYY-MM-DD HH:MM:SS)."
                 ) from None
+            if parsed_paid_at.strftime("%Y-%m-%d %H:%M:%S") != paid_at:
+                raise ValidationError(
+                    f"Invalid payment date: {paid_at!r} "
+                    "(use YYYY-MM-DD HH:MM:SS)."
+                )
         with self.db.transaction(immediate=True):
             row = self.db.fetchone(
                 "SELECT * FROM bookings WHERE id = ?", (booking_id,)

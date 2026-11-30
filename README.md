@@ -111,8 +111,9 @@ The console tests use fresh in-memory SQLite databases and never
 open a window. They cover the three required cases (invalid input
 rejected, booking conflict prevented with adjacent bookings
 accepted, payment and deposit confirmation) plus focused extras
-(foreign keys, edit restrictions, reports, CSV export, demo seed).
-Expected output: `8/8 tests passed. ALL TESTS PASSED`.
+(foreign keys, edit restrictions, price freeze after payment,
+strict dates, cancellation safety, reports, CSV export, demo seed).
+Expected output: `11/11 tests passed. ALL TESTS PASSED`.
 
 ## Database overview
 
@@ -182,7 +183,9 @@ the upload carries text files only. Run the app to see the screens live.
 - Booking totals of 0 piasters can never auto-confirm (no payment
   can be recorded against a zero remaining balance).
 - A booking whose extra service was later deactivated cannot be
-  edited (the service layer re-validates services on update).
+  edited — unless it already has payments: a paid booking's price
+  is frozen, so a date/notes edit does not re-validate the
+  catalogue (BR-06/BR-07).
 - The wedding-hall topic itself is not one of the instructor
   deck's sixteen listed ideas — instructor acceptance is still
   open (see `docs/REQUIREMENTS.md`, OQ-01). The design stays

@@ -10,7 +10,7 @@ Run:  python3 test_console.py
 
 The three required cases (spec §24) are test 1 (invalid input),
 test 2 (booking conflict) and test 3 (payment & confirmation).
-Tests 4–8 are small focused extras that stay understandable.
+Tests 4–11 are small focused extras that stay understandable.
 """
 
 from __future__ import annotations
@@ -19,12 +19,13 @@ import os
 import sqlite3
 import sys
 import tempfile
+import threading
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from database import Database, seed_demo_data  # noqa: E402
-from models import ValidationError  # noqa: E402
+from models import ValidationError, is_valid_date  # noqa: E402
 from service import (  # noqa: E402
     BookingService,
     CatalogService,
@@ -496,6 +497,266 @@ def test_demo_seed() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Test 9 — price freeze after payment (BR-06/BR-07)
+# ---------------------------------------------------------------------------
+
+def test_price_freeze_after_payment() -> None:
+    db = fresh_db()
+    bookings = BookingService(db)
+    payments = PaymentService(db)
+    catalog = CatalogService(db)
+    halls = HallService(db)
+    ids = make_catalog(db)
+    booking_id = make_booking(bookings, ids)  # total 1,485,000 piasters
+    payments.record_payment(booking_id, 100_000, "Cash")
+
+    # Catalogue prices change AFTER the booking (the task's example:
+    # package 5,000 EGP -> 7,000 EGP, plus hall and service changes).
+    catalog.update_package(ids["package_id"], "Test Package",
+                           700_000, 100, 10_000, 120)
+    catalog.update_service(ids["photo_id"], "Photo", 90_000,
+                           "per_event", "Photography")
+    halls.update_hall(ids["hall_id"], "Test Hall", 500, 1_200_000)
+
+    # Non-price edits must succeed and keep the agreed price frozen.
+    bookings.update_booking(booking_id, notes="Changed after payment")
+    bookings.update_booking(booking_id, event_date=future_date(31))
+    bookings.update_booking(booking_id, event_date=future_date(30),
+                            start_time="18:00", end_time="20:00",
+                            notes="Back again")
+    stored = bookings.get_booking(booking_id)
+    assert stored.total_price == 1_485_000, stored
+    assert stored.hall_price_at_booking == 1_000_000, stored
+    assert stored.package_price_at_booking == 500_000, stored
+    assert stored.extra_guest_cost_at_booking == 100_000, stored
+    assert stored.event_date == future_date(30), stored
+    assert stored.notes == "Back again", stored
+    # The frozen service lines are untouched too.
+    details = bookings.get_booking_details(booking_id)
+    assert len(details["services"]) == 1, details
+    assert details["services"][0]["unit_price_at_booking"] == 50_000, details
+    assert details["services"][0]["line_total_at_booking"] == 50_000, details
+    # Balance math still uses the frozen total.
+    assert details["total_paid"] == 100_000, details
+    assert details["remaining"] == 1_385_000, details
+
+    # A price-affecting edit to its CURRENT value is not a change:
+    # it succeeds and still does not re-price.
+    bookings.update_booking(booking_id, guests=110)
+    assert bookings.get_booking(booking_id).total_price == 1_485_000
+
+    # Real price-affecting edits are still refused (BR-06).
+    other_hall = halls.add_hall("Other Hall", 300, 700_000)
+    for field, value in [("guests", 100), ("discount_percent", 0),
+                         ("hall_id", other_hall),
+                         ("services", [])]:
+        try:
+            bookings.update_booking(booking_id, **{field: value})
+        except ValidationError:
+            pass
+        else:
+            raise AssertionError(f"price-affecting edit of {field} was allowed")
+
+    # Contrast: an UNPAID booking DOES re-price with new catalogue prices.
+    # Hall 1,200,000 + package 700,000 + extra guests 100,000 + Photo 90,000
+    # = 2,090,000 subtotal, 10% discount 209,000, total 1,881,000.
+    unpaid = make_booking(bookings, ids, event_date=future_date(32))
+    bookings.update_booking(unpaid, notes="Unpaid note change")
+    assert bookings.get_booking(unpaid).total_price == 1_881_000
+
+
+# ---------------------------------------------------------------------------
+# Test 10 — strict date format (canonical YYYY-MM-DD)
+# ---------------------------------------------------------------------------
+
+def test_strict_date_format() -> None:
+    for value in ["2026-02-01", "2026-02-28", "2024-02-29", "2000-01-01"]:
+        assert is_valid_date(value), value
+    for value in ["2026-2-1", "2026-02-30", "2026-13-01", "2026-00-10",
+                  "2026/02/01", "2026-02-1", "26-02-01", "", " 2026-02-01",
+                  "2026-02-01 ", "2026-02-31", "2023-02-29",
+                  None, 20260201, 2026.0, True]:
+        assert not is_valid_date(value), value
+
+    # End-to-end: a non-canonical FUTURE date is rejected at booking time.
+    # (Next 5 January always has padding to strip, unlike "today + 30".)
+    db = fresh_db()
+    bookings = BookingService(db)
+    reports = ReportService(db)
+    payments = PaymentService(db)
+    ids = make_catalog(db)
+    next_jan = date(date.today().year + 1, 1, 5)
+    canonical = next_jan.isoformat()  # "2027-01-05"
+    non_canonical = f"{next_jan.year}-{next_jan.month}-{next_jan.day}"
+    assert non_canonical != canonical
+    try:
+        make_booking(bookings, ids, event_date=non_canonical)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("non-canonical date was accepted")
+    # The canonical form works.
+    booking_id = make_booking(bookings, ids, event_date=canonical)
+    assert bookings.get_booking(booking_id).event_date == canonical
+
+    # Reports reject non-canonical filter dates too.
+    try:
+        reports.bookings_report(date_from="2026-2-1")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("non-canonical report date was accepted")
+
+    # Payment timestamps are strict as well.
+    try:
+        payments.record_payment(booking_id, 1000, "Cash",
+                                paid_at="2027-1-5 18:00:00")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("non-canonical paid_at was accepted")
+
+
+# ---------------------------------------------------------------------------
+# Test 11 — cancellation safety (atomic cancel, concurrent cancel/payment)
+# ---------------------------------------------------------------------------
+
+def _race_file_db() -> str:
+    """A temp FILE database (``:memory:`` cannot be shared across
+    connections). The catalogue rows get ids 1..5 in creation order,
+    which the per-round bookings below rely on."""
+    tmpdir = tempfile.mkdtemp(prefix="cancel-test-")
+    path = os.path.join(tmpdir, "race.db")
+    setup = Database(path)
+    setup.initialize()
+    make_catalog(setup)
+    setup.close()
+    return path
+
+
+def _race_booking(db_path: str, day: int = 31) -> int:
+    """A fresh booking on ``future_date(day)`` 18:00-20:00 (50 guests,
+    no discount, no extra services). Earlier rounds' bookings are all
+    Cancelled, so they never block this slot."""
+    conn = Database(db_path)
+    try:
+        return make_booking(BookingService(conn), {
+            "customer_id": 1, "hall_id": 1, "package_id": 1,
+            "photo_id": 1, "catering_id": 2,
+        }, event_date=future_date(day), start_time="18:00",
+            end_time="20:00", guests=50, discount_percent=0, services=[])
+    finally:
+        conn.close()
+
+
+def test_cancellation_safety() -> None:
+    db = fresh_db()
+    bookings = BookingService(db)
+    payments = PaymentService(db)
+    ids = make_catalog(db)
+    booking_id = make_booking(bookings, ids)
+    payments.record_payment(booking_id, 100_000, "Cash")
+
+    # Cancelling keeps the payment history and the balance (PAY-08).
+    bookings.cancel_booking(booking_id)
+    assert bookings.get_booking(booking_id).status == "Cancelled"
+    assert len(payments.list_payments_for_booking(booking_id)) == 1
+    balance = payments.get_booking_balance(booking_id)
+    assert balance["total_paid"] == 100_000, balance
+    assert balance["remaining"] == 1_385_000, balance
+
+    # A second cancel raises (sequential double-cancel).
+    try:
+        bookings.cancel_booking(booking_id)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("second cancel was accepted")
+
+    path = _race_file_db()
+
+    # Concurrent double-cancel: exactly one succeeds per round.
+    for _ in range(20):
+        bid = _race_booking(path)
+        barrier = threading.Barrier(2)
+        outcomes: dict[int, str] = {}
+
+        def do_cancel(slot: int) -> None:
+            conn = Database(path)
+            try:
+                barrier.wait(timeout=10)
+                BookingService(conn).cancel_booking(bid)
+                outcomes[slot] = "ok"
+            except Exception as exc:  # noqa: BLE001
+                outcomes[slot] = type(exc).__name__
+            finally:
+                conn.close()
+
+        t1 = threading.Thread(target=do_cancel, args=(0,))
+        t2 = threading.Thread(target=do_cancel, args=(1,))
+        t1.start()
+        t2.start()
+        t1.join(timeout=15)
+        t2.join(timeout=15)
+        assert outcomes.get(0) == "ok" or outcomes.get(1) == "ok", outcomes
+        assert not (outcomes.get(0) == "ok"
+                    and outcomes.get(1) == "ok"), outcomes
+        # The loser is refused, never crashed on a lock.
+        assert set(outcomes.values()) <= {"ok", "ValidationError"}, outcomes
+
+    # Concurrent cancel vs payment: neither operation may silently
+    # discard the other. If the payment landed, it must still be in
+    # the history; if it was refused, the cancel won first.
+    for _ in range(10):
+        bid = _race_booking(path)
+        barrier = threading.Barrier(2)
+        outcomes2: dict[str, str] = {}
+
+        def do_pay() -> None:
+            conn = Database(path)
+            try:
+                barrier.wait(timeout=10)
+                PaymentService(conn).record_payment(bid, 50_000, "Cash")
+                outcomes2["pay"] = "ok"
+            except Exception as exc:  # noqa: BLE001
+                outcomes2["pay"] = type(exc).__name__
+            finally:
+                conn.close()
+
+        def do_cancel_race() -> None:
+            conn = Database(path)
+            try:
+                barrier.wait(timeout=10)
+                BookingService(conn).cancel_booking(bid)
+                outcomes2["cancel"] = "ok"
+            except Exception as exc:  # noqa: BLE001
+                outcomes2["cancel"] = type(exc).__name__
+            finally:
+                conn.close()
+
+        t1 = threading.Thread(target=do_pay)
+        t2 = threading.Thread(target=do_cancel_race)
+        t1.start()
+        t2.start()
+        t1.join(timeout=15)
+        t2.join(timeout=15)
+        assert outcomes2.get("cancel") == "ok", outcomes2
+        assert set(outcomes2.values()) <= {"ok", "ValidationError"}, outcomes2
+        check = Database(path)
+        try:
+            history = PaymentService(check).list_payments_for_booking(bid)
+            status = BookingService(check).get_booking(bid).status
+        finally:
+            check.close()
+        assert status == "Cancelled", status
+        if outcomes2.get("pay") == "ok":
+            assert len(history) == 1, (outcomes2, history)
+        else:
+            assert outcomes2.get("pay") == "ValidationError", outcomes2
+            assert len(history) == 0, (outcomes2, history)
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -508,6 +769,9 @@ TESTS = [
     ("6. Edit restrictions after payment", test_edit_restrictions),
     ("7. Reports, dashboard, and CSV export", test_reports_dashboard_and_csv),
     ("8. Demo seed data", test_demo_seed),
+    ("9. Price freeze after payment (BR-06/BR-07)", test_price_freeze_after_payment),
+    ("10. Strict date format (canonical YYYY-MM-DD)", test_strict_date_format),
+    ("11. Cancellation safety (atomic cancel, concurrent)", test_cancellation_safety),
 ]
 
 

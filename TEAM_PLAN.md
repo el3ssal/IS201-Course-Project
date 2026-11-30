@@ -52,7 +52,7 @@
 3. تأكد من الإصدار: `python3 --version` لازم يطلع `Python 3.12.3`.
 4. تأكد إن Tkinter موجود: `python3 -c "import tkinter; print(tkinter.TkVersion)"`.
 5. شغّل الاختبارات وتأكد إنها خضرا قبل ما تلمس أي سطر:
-   `python3 test_console.py` — لازم تطلع `8/8 tests passed` و `ALL TESTS PASSED`.
+   `python3 test_console.py` — لازم تطلع `11/11 tests passed` و `ALL TESTS PASSED`.
 6. شغّل نقطة الدخول: `python3 main.py` — لازم تفتح نافذة التطبيق (7 شاشات:
    Dashboard وCustomers وHalls وPackages & Services وBookings وPayments
    وSearch & Reports)، وقاعدة البيانات `wedding_hall.db` بتتخلق جنب الملف
@@ -234,7 +234,7 @@
 ### معايير الإتمام
 
 - [ ] `python3 --version` = `3.12.3`، و `import tkinter` شغال.
-- [ ] `python3 test_console.py` = `8/8 tests passed` و `ALL TESTS PASSED`.
+- [ ] `python3 test_console.py` = `11/11 tests passed` و `ALL TESTS PASSED`.
 - [ ] تقدر تسرد الملفات السبعة ودور كل واحد في جملة واحدة.
 
 ---
@@ -735,7 +735,7 @@
 - [ ] تقدر تتتبع أي زرار في الواجهة لحد الـ SQL اللي بيتنفذ (عبر خدمة
       واحدة في `service.py`).
 - [ ] تقدر تشرح `BEGIN IMMEDIATE` ولماذا يمنع الحجز المزدوج، من غير ما تبص.
-- [ ] `python3 test_console.py` لسه `8/8` بعد أي تجربة عملتها (أي تعديل
+- [ ] `python3 test_console.py` لسه `11/11` بعد أي تجربة عملتها (أي تعديل
       تجريبي يبقى برّه ملفات المشروع).
 
 ### بيعتمد على / بيعتمد عليك
