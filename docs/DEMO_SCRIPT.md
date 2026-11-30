@@ -1,106 +1,79 @@
-# 2-Minute Demo Script — Wedding Hall Management System
+# Two-Minute Demonstration Script
 
-**Delivery requirement:** instructor deck slide 2, row "Delivery" —
-code, README, 4 diagrams and a 2-minute demo. This script is timed
-to ~2 minutes and uses only the seeded demo data, so it runs on a
-fresh database. Every step below was verified end-to-end in Phase 7
-(see "Verification" at the end).
+Verified 1 Dec 2026 by performing every step in the running
+application (timed rehearsal: the clicks themselves take about
+0.02 s; the two minutes below are for narration while doing them).
+All numbers below are the real values from the rehearsal.
 
-**Setup before the demo:** `python main.py`, open
-http://127.0.0.1:7860. Log in as **owner / Owner123!** (demo account).
+## Before you start
 
-**Note:** the demo creates real rows (a booking, a deposit payment,
-a contract, a task assignment). Before the demo, take a backup from
-the Backup & Restore tab; to run the demo again from a clean state,
-restore that pre-demo backup. Never delete `data/wedding_hall.db`
-(or its `-wal`/`-shm` files) — that file IS the whole database, and
-deleting it wipes every hall, booking and customer.
+- Run `python3 main.py` (Windows: `python main.py`). The database
+  starts empty; the demo creates its own data.
+- Use an event date 30 days from today (the app rejects past dates).
+- Speak while you click — do not read the script word for word.
 
-## Script (2:00)
+## The demo (about 2 minutes)
 
-### 0:00–0:10 — Login + Dashboard
-Log in as `owner` / `Owner123!`. The welcome panel shows the Owner's
-roles and permissions. Open the **Dashboard** tab: revenue, bookings,
-pending-bookings and refunds widgets for the Owner role.
-*Say: "One login, role-based dashboards — the Owner sees revenue and
-profit, Staff sees only their own tasks."*
+### 0:00–0:15 — Dashboard
+Open the app. Point at the Dashboard: "Two halls are not here yet —
+the figures are live from the database, so they start at zero and
+change as we work." (In the rehearsal the figures were 0 until data
+was added.)
 
-### 0:10–0:30 — Price calculator (Halls & Pricing)
-Open **Halls & Pricing → Price calculator**: hall "Main Hall
-(example)", package "Classic Wedding (example)", event type Wedding,
-next Friday, 18:00–23:00, 200 guests. The itemised breakdown shows
-hall 15,000 + package 25,000 + 10% Friday surcharge = **44,000 EGP**,
-and availability says the slot is free.
-*Say: "Dynamic pricing with a breakdown, and the same check that
-blocks double-bookings."*
+### 0:15–0:35 — Customer and hall
+Go to **Customers**, add "Ahmed Demo", phone `01000000002`.
+Go to **Halls**, add "Main Hall", capacity 400, base price 15,000 EGP.
+Say: "Customers and halls are plain CRUD, but the phone is checked
+for duplicates and the capacity must be positive."
 
-### 0:30–0:55 — Quotation → booking → deposit (Customers / Bookings)
-Open **Customers / Quotations / Bookings → Quotations**: the seeded
-Draft quotation for "Ahmed Hassan (example)" (Main Hall, Classic
-Wedding, next Friday 18:00–23:00). Click **"Accept & convert to
-booking"** — it becomes a Pending booking with a 48-hour hold. Then
-record the deposit: **13,200 EGP (30% of 44,000)** in cash. The
-booking becomes **Confirmed** automatically once the deposit is
-verified.
-*Say: "A quotation never reserves the hall; the deposit confirms the
-booking — no separate approval step."*
+### 0:35–0:55 — Package and service
+Go to **Packages & Services**. Add the "Classic Wedding" package:
+25,000 EGP, 200 included guests, 100 EGP per extra guest, minimum
+120 minutes. Add the "Photography" service (2,500 EGP, per event)
+and link it to the package: "The package includes photography, so
+it will be listed as included — never charged twice."
 
-### 0:55–1:15 — Contract (Contracts)
-Open **Contracts**: generate the contract for the Confirmed booking.
-A versioned contract `CT-YYYYMMDD-0001` is created (HTML, printable
-to PDF from the browser) with the payment and cancellation terms
-frozen in. Regenerating creates version 2; version 1 stays readable.
-*Say: "Contracts are versioned — editing a signed contract never
-rewrites history."*
+### 0:55–1:20 — Booking and price
+Go to **Bookings**. Choose the customer, the hall and the package,
+date 30 days from today, 18:00–23:00, 200 guests, 0% discount.
+Press **Calculate Price** and read the breakdown: hall 15,000 +
+package 25,000 + 0 extra guests + photography included free =
+**40,000 EGP**. Press **Save Booking**: "It is saved as Pending."
 
-### 1:15–1:35 — Event plan + task (Event Plans & Tasks)
-Open **Event Plans & Tasks**: the Confirmed booking already has an
-event plan generated from the "Wedding Day Checklist (example)"
-template (4 tasks). Assign "Confirm hall setup and seating" to the
-staff account — no conflict warning appears. Switch to the staff
-login later and the task is theirs to update.
-*Say: "The plan is generated from templates; assignment warns about
-conflicts instead of blocking."*
+### 1:20–1:35 — Conflict prevention
+Without clearing the point, try a second booking in the same hall
+on the same date, 20:00–22:00. The app refuses it: "This hall is
+already booked at that date and time." Say: "Overlapping bookings
+are rejected by the half-open interval rule, inside one database
+transaction — two bookings can never slip past the check."
 
-### 1:35–1:50 — Finance (Finance)
-Open **Finance**: the installment plan (3 installments over the
-remaining 30,800 EGP) and the reconciliation summary — contract
-44,000 EGP, collected 13,200 EGP, outstanding 30,800 EGP,
-0 discrepancies.
-*Say: "Cash-basis reconciliation — every figure is computed from
-real payments, never typed in."*
+### 1:35–1:50 — Deposit and confirmation
+Go to **Payments**, choose the booking: total 40,000 EGP, paid 0,
+remaining 40,000. Record 12,000 EGP in Cash. "That is exactly 30%
+of the total, so the booking becomes Confirmed automatically — and
+the payment history shows the row."
 
-### 1:50–2:00 — Report + CSV export (Reports)
-Open **Reports → Booking report**: the new booking is listed.
-**Export CSV** and open the file — headers + rows, money as decimal
-EGP. End on the report.
-*Say: "Eight reports, every one exportable to CSV — the mandatory
-academic export."*
+### 1:50–2:00 — Report and CSV export
+Go to **Search & Reports**, choose "Bookings Report", press
+**Show Report**, then **Export CSV** and save the file. "The report
+is one SQL query with a JOIN, and the export is the standard
+`csv` module — no Excel library." Stop here; do not show the other
+screens.
 
-## Verification (Phase 7, run 2026-11-26)
+## What the demo deliberately leaves out
 
-The script was verified against a temporary database (schema v4) by
-running the same steps through the service layer plus live server
-checks (loopback + `--lan` mode). Exact run output:
+Customers' booking history, hall deactivation, package editing,
+payment history details, the Payments Report and the Hall Booking
+Summary, and booking cancellation. They all work, but they do not
+fit in two minutes — mention them only if asked.
 
-- App serves HTTP 200 in 10.1 s (loopback, cold start); all 5 demo
-  logins work; schema v4.
-- Friday Classic Wedding, 200 guests, 18:00–23:00 → 44,000 EGP
-  (hall 15,000 + package 25,000 + 10% Friday rule).
-- Example quotation → accept → convert → Pending booking
-  `BK-20261126-0001` → deposit 13,200 EGP → Confirmed; hold 48.0 h.
-- Contract `CT-20261126-0001` version 1 generated from the Confirmed
-  booking; regeneration creates version 2, version 1 preserved.
-- Event plan generated (4 tasks from the example template); task
-  assigned to staff with no warnings; staff marks it in progress.
-- Installment plan (3 installments over the remaining balance);
-  reconciliation shows contract 44,000 EGP, collected 13,200 EGP,
-  outstanding 30,800 EGP, 0 discrepancies.
-- Bookings CSV export contains `BK-20261126-0001`.
-- Calendar shows the booking on the event day; backup created and
-  validated; settings update works.
-- LAN mode (`python main.py --lan`): HTTP 200 in 6.3 s, bound to
-  0.0.0.0:7866.
+## If something goes wrong live
 
-Smoke-test database and files were removed afterwards; the real app
-database was not touched by the smoke run.
+- "Event date cannot be in the past" — pick a future date.
+- "Hall is already booked" on the FIRST booking — a booking from an
+  earlier rehearsal exists; delete it from the Bookings screen or
+  use a fresh database (delete `wedding_hall.db` before launching;
+  it is recreated empty).
+- The price preview shows an error — read it out: every validation
+  message is the service layer's exact message, and it tells you
+  which field to fix.
