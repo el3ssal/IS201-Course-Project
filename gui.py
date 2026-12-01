@@ -131,6 +131,86 @@ def make_tree(parent, columns: list[tuple[str, str, int]]):
     scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
     return tree, frame
 
+class ScrollableFrame(ttk.Frame):
+    """A vertically scrollable container for screens taller than the window.
+
+    Screens pack their content into ``self.body`` instead of into the
+    screen itself, so the action buttons at the bottom stay reachable
+    (by scrolling) on small windows and at high display scaling, where
+    the content is taller than the window and ``pack`` would otherwise
+    squeeze the last widgets to nothing. The scrollbar only appears
+    when the content does not fit; when it fits, the content still
+    stretches to fill the window, exactly as before.
+    """
+
+    def __init__(self, parent) -> None:
+        super().__init__(parent)
+        self.canvas = tk.Canvas(self, highlightthickness=0)
+        try:
+            self.canvas.configure(
+                background=ttk.Style().lookup("TFrame", "background"))
+        except tk.TclError:
+            pass
+        self._scrollbar = ttk.Scrollbar(
+            self, orient=tk.VERTICAL, command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=self._scrollbar.set)
+        self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.body = ttk.Frame(self.canvas)
+        self._window = self.canvas.create_window(
+            (0, 0), window=self.body, anchor=tk.NW)
+        self.body.bind("<Configure>", self._sync_scroll)
+        self.canvas.bind("<Configure>", self._sync_scroll)
+        # One shared wheel handler per frame: each frame only scrolls
+        # when the pointer is over its own content.
+        self.canvas.bind_all("<MouseWheel>", self._on_wheel, add=True)
+        self.canvas.bind_all("<Button-4>", self._on_wheel, add=True)
+        self.canvas.bind_all("<Button-5>", self._on_wheel, add=True)
+
+    def _sync_scroll(self, _event=None) -> None:
+        """Keep the scroll region, the body size and the scrollbar right."""
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+        width = self.canvas.winfo_width()
+        height = max(self.body.winfo_reqheight(), self.canvas.winfo_height())
+        self.canvas.itemconfigure(self._window, width=width, height=height)
+        if self.body.winfo_reqheight() <= self.canvas.winfo_height():
+            self._scrollbar.pack_forget()
+        else:
+            self._scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+    def _on_wheel(self, event) -> None:
+        """Scroll this frame when the pointer is over its content."""
+        widget = event.widget
+        if widget is None or not self._inside_body(widget):
+            return
+        # Widgets that scroll themselves keep their own behaviour.
+        if widget.winfo_class() in ("Treeview", "Listbox", "Text",
+                                    "TCombobox"):
+            return
+        if event.num == 4:
+            steps = -1
+        elif event.num == 5:
+            steps = 1
+        else:
+            steps = -1 if event.delta > 0 else 1
+        self.canvas.yview_scroll(steps, "units")
+
+    def _inside_body(self, widget) -> bool:
+        """True when ``widget`` is the body or one of its descendants."""
+        target = str(self.body)
+        current = widget
+        while current is not None:
+            if str(current) == target:
+                return True
+            parent = current.winfo_parent()
+            if not parent:
+                return False
+            try:
+                current = current.nametowidget(parent)
+            except tk.TclError:
+                return False
+        return False
+
+
 
 def set_tree_rows(tree, rows: list[tuple]) -> None:
     """Replace the rows of a Treeview (clears the old ones first)."""
@@ -171,12 +251,19 @@ class DashboardScreen(ttk.Frame):
     def __init__(self, parent, app) -> None:
         super().__init__(parent)
         self.app = app
+        # Scrollable content: this screen can be taller than a small
+        # window (and at high display scaling), so its bottom buttons
+        # stay reachable by scrolling instead of being cut off.
+        scroll = ScrollableFrame(self)
+        scroll.pack(fill=tk.BOTH, expand=True)
+        body = scroll.body
 
-        title = ttk.Label(self, text="Dashboard", font=("", 14, "bold"))
+
+        title = ttk.Label(body, text="Dashboard", font=("", 14, "bold"))
         title.pack(anchor=tk.W, padx=10, pady=(10, 4))
 
         # -- four figure cards in one row (a grid inside this frame) --
-        cards = ttk.Frame(self)
+        cards = ttk.Frame(body)
         cards.pack(fill=tk.X, padx=10, pady=5)
         self._stat_labels: dict[str, ttk.Label] = {}
         for column, (key, caption) in enumerate([
@@ -193,10 +280,10 @@ class DashboardScreen(ttk.Frame):
             self._stat_labels[key] = value
 
         upcoming_label = ttk.Label(
-            self, text="Upcoming bookings", font=("", 11, "bold")
+            body, text="Upcoming bookings", font=("", 11, "bold")
         )
         upcoming_label.pack(anchor=tk.W, padx=10, pady=(10, 2))
-        self.tree, tree_frame = make_tree(self, [
+        self.tree, tree_frame = make_tree(body, [
             ("id", "ID", 50),
             ("customer", "Customer", 180),
             ("hall", "Hall", 150),
@@ -206,10 +293,10 @@ class DashboardScreen(ttk.Frame):
         ])
         tree_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
 
-        self.info_label = ttk.Label(self, text="")
+        self.info_label = ttk.Label(body, text="")
         self.info_label.pack(anchor=tk.W, padx=10, pady=2)
 
-        buttons = ttk.Frame(self)
+        buttons = ttk.Frame(body)
         buttons.pack(fill=tk.X, padx=10, pady=(2, 10))
         demo_button = ttk.Button(buttons, text="Load Demo Data",
                                  command=self._load_demo_data)
@@ -298,12 +385,19 @@ class CustomersScreen(ttk.Frame):
         super().__init__(parent)
         self.app = app
         self.selected_customer_id: int | None = None
+        # Scrollable content: this screen can be taller than a small
+        # window (and at high display scaling), so its bottom buttons
+        # stay reachable by scrolling instead of being cut off.
+        scroll = ScrollableFrame(self)
+        scroll.pack(fill=tk.BOTH, expand=True)
+        body = scroll.body
 
-        title = ttk.Label(self, text="Customers", font=("", 14, "bold"))
+
+        title = ttk.Label(body, text="Customers", font=("", 14, "bold"))
         title.pack(anchor=tk.W, padx=10, pady=(10, 4))
 
         # -- search row --
-        search_frame = ttk.Frame(self)
+        search_frame = ttk.Frame(body)
         search_frame.pack(fill=tk.X, padx=10, pady=2)
         search_label = ttk.Label(search_frame, text="Search (name or phone):")
         search_label.pack(side=tk.LEFT)
@@ -319,7 +413,7 @@ class CustomersScreen(ttk.Frame):
         clear_button.pack(side=tk.LEFT, padx=5)
 
         # -- table --
-        self.tree, tree_frame = make_tree(self, [
+        self.tree, tree_frame = make_tree(body, [
             ("id", "ID", 50),
             ("name", "Name", 200),
             ("phone", "Phone", 150),
@@ -328,11 +422,11 @@ class CustomersScreen(ttk.Frame):
         tree_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
 
-        self.info_label = ttk.Label(self, text="")
+        self.info_label = ttk.Label(body, text="")
         self.info_label.pack(anchor=tk.W, padx=10)
 
         # -- form (grid) --
-        form = ttk.LabelFrame(self, text="Customer details", padding=10)
+        form = ttk.LabelFrame(body, text="Customer details", padding=10)
         form.pack(fill=tk.X, padx=10, pady=5)
         self.name_var = tk.StringVar()
         self.phone_var = tk.StringVar()
@@ -353,7 +447,7 @@ class CustomersScreen(ttk.Frame):
         form.columnconfigure(1, weight=1)
 
         # -- action buttons --
-        buttons = ttk.Frame(self)
+        buttons = ttk.Frame(body)
         buttons.pack(fill=tk.X, padx=10, pady=2)
         add_button = ttk.Button(buttons, text="Add Customer",
                                 command=self._add_customer)
@@ -370,10 +464,10 @@ class CustomersScreen(ttk.Frame):
 
         # -- the selected customer's bookings --
         bookings_label = ttk.Label(
-            self, text="Bookings of the selected customer",
+            body, text="Bookings of the selected customer",
             font=("", 11, "bold"))
         bookings_label.pack(anchor=tk.W, padx=10, pady=(8, 2))
-        self.bookings_tree, bookings_frame = make_tree(self, [
+        self.bookings_tree, bookings_frame = make_tree(body, [
             ("id", "Booking", 70),
             ("hall", "Hall", 150),
             ("package", "Package", 150),
@@ -519,12 +613,19 @@ class HallsScreen(ttk.Frame):
         super().__init__(parent)
         self.app = app
         self.selected_hall_id: int | None = None
+        # Scrollable content: this screen can be taller than a small
+        # window (and at high display scaling), so its bottom buttons
+        # stay reachable by scrolling instead of being cut off.
+        scroll = ScrollableFrame(self)
+        scroll.pack(fill=tk.BOTH, expand=True)
+        body = scroll.body
 
-        title = ttk.Label(self, text="Halls", font=("", 14, "bold"))
+
+        title = ttk.Label(body, text="Halls", font=("", 14, "bold"))
         title.pack(anchor=tk.W, padx=10, pady=(10, 4))
 
         # -- search + status filter row --
-        filter_frame = ttk.Frame(self)
+        filter_frame = ttk.Frame(body)
         filter_frame.pack(fill=tk.X, padx=10, pady=2)
         search_label = ttk.Label(filter_frame, text="Search (name):")
         search_label.pack(side=tk.LEFT)
@@ -547,7 +648,7 @@ class HallsScreen(ttk.Frame):
         clear_button.pack(side=tk.LEFT)
 
         # -- table --
-        self.tree, tree_frame = make_tree(self, [
+        self.tree, tree_frame = make_tree(body, [
             ("id", "ID", 50),
             ("name", "Name", 200),
             ("capacity", "Capacity", 90),
@@ -557,11 +658,11 @@ class HallsScreen(ttk.Frame):
         tree_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
 
-        self.info_label = ttk.Label(self, text="")
+        self.info_label = ttk.Label(body, text="")
         self.info_label.pack(anchor=tk.W, padx=10)
 
         # -- form (grid) --
-        form = ttk.LabelFrame(self, text="Hall details", padding=10)
+        form = ttk.LabelFrame(body, text="Hall details", padding=10)
         form.pack(fill=tk.X, padx=10, pady=5)
         self.name_var = tk.StringVar()
         self.capacity_var = tk.StringVar()
@@ -595,7 +696,7 @@ class HallsScreen(ttk.Frame):
         form.columnconfigure(1, weight=1)
 
         # -- action buttons --
-        buttons = ttk.Frame(self)
+        buttons = ttk.Frame(body)
         buttons.pack(fill=tk.X, padx=10, pady=(2, 10))
         add_button = ttk.Button(buttons, text="Add Hall",
                                 command=self._add_hall)
@@ -760,13 +861,20 @@ class CatalogScreen(ttk.Frame):
         self.app = app
         self.selected_package_id: int | None = None
         self.selected_service_id: int | None = None
+        # Scrollable content: this screen can be taller than a small
+        # window (and at high display scaling), so its bottom buttons
+        # stay reachable by scrolling instead of being cut off.
+        scroll = ScrollableFrame(self)
+        scroll.pack(fill=tk.BOTH, expand=True)
+        body = scroll.body
 
-        title = ttk.Label(self, text="Packages & Services",
+
+        title = ttk.Label(body, text="Packages & Services",
                           font=("", 14, "bold"))
         title.pack(anchor=tk.W, padx=10, pady=(10, 4))
 
         # -- two columns: packages (left) and services (right) --
-        columns = ttk.Frame(self)
+        columns = ttk.Frame(body)
         columns.pack(fill=tk.BOTH, expand=True, padx=10, pady=2)
         columns.columnconfigure(0, weight=1)
         columns.columnconfigure(1, weight=1)
@@ -775,7 +883,7 @@ class CatalogScreen(ttk.Frame):
         self._build_services_column(columns)
 
         # -- package <-> service links --
-        links = ttk.LabelFrame(self, text="Services included in a package",
+        links = ttk.LabelFrame(body, text="Services included in a package",
                                padding=10)
         links.pack(fill=tk.X, padx=10, pady=(5, 10))
         package_label = ttk.Label(links, text="Package:")
@@ -1220,13 +1328,20 @@ class BookingsScreen(ttk.Frame):
         super().__init__(parent)
         self.app = app
         self.selected_booking_id: int | None = None
+        # Scrollable content: this screen can be taller than a small
+        # window (and at high display scaling), so its bottom buttons
+        # stay reachable by scrolling instead of being cut off.
+        scroll = ScrollableFrame(self)
+        scroll.pack(fill=tk.BOTH, expand=True)
+        body = scroll.body
+
         self._service_rows: list[dict] = []
 
-        title = ttk.Label(self, text="Bookings", font=("", 14, "bold"))
+        title = ttk.Label(body, text="Bookings", font=("", 14, "bold"))
         title.pack(anchor=tk.W, padx=10, pady=(10, 4))
 
         # -- filters row --
-        filters = ttk.Frame(self)
+        filters = ttk.Frame(body)
         filters.pack(fill=tk.X, padx=10, pady=2)
         search_label = ttk.Label(filters, text="Search (id / customer / hall):")
         search_label.pack(side=tk.LEFT)
@@ -1256,7 +1371,7 @@ class BookingsScreen(ttk.Frame):
         show_all_button.pack(side=tk.LEFT)
 
         # -- table --
-        self.tree, tree_frame = make_tree(self, [
+        self.tree, tree_frame = make_tree(body, [
             ("id", "ID", 50),
             ("customer", "Customer", 150),
             ("hall", "Hall", 130),
@@ -1269,11 +1384,11 @@ class BookingsScreen(ttk.Frame):
         tree_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
 
-        self.info_label = ttk.Label(self, text="")
+        self.info_label = ttk.Label(body, text="")
         self.info_label.pack(anchor=tk.W, padx=10)
 
         # -- booking form (grid) --
-        form = ttk.LabelFrame(self, text="Booking details", padding=10)
+        form = ttk.LabelFrame(body, text="Booking details", padding=10)
         form.pack(fill=tk.X, padx=10, pady=5)
         self.customer_var = tk.StringVar()
         self.hall_var = tk.StringVar()
@@ -1307,7 +1422,7 @@ class BookingsScreen(ttk.Frame):
 
         # -- additional services (checklist rebuilt per package) --
         services_frame = ttk.LabelFrame(
-            self, text="Additional services (extra, not included)",
+            body, text="Additional services (extra, not included)",
             padding=10)
         services_frame.pack(fill=tk.X, padx=10, pady=5)
         self.included_label = ttk.Label(
@@ -1317,7 +1432,7 @@ class BookingsScreen(ttk.Frame):
         self.checklist_frame.pack(fill=tk.X, pady=3)
 
         # -- price preview --
-        price_frame = ttk.LabelFrame(self, text="Price breakdown",
+        price_frame = ttk.LabelFrame(body, text="Price breakdown",
                                      padding=10)
         price_frame.pack(fill=tk.X, padx=10, pady=5)
         calc_button = ttk.Button(price_frame, text="Calculate Price",
@@ -1331,7 +1446,7 @@ class BookingsScreen(ttk.Frame):
         self.price_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
         # -- action buttons --
-        buttons = ttk.Frame(self)
+        buttons = ttk.Frame(body)
         buttons.pack(fill=tk.X, padx=10, pady=(2, 10))
         save_button = ttk.Button(buttons, text="Save Booking",
                                  command=self._save_booking)
@@ -1726,12 +1841,19 @@ class PaymentsScreen(ttk.Frame):
         super().__init__(parent)
         self.app = app
         self.selected_booking_id: int | None = None
+        # Scrollable content: this screen can be taller than a small
+        # window (and at high display scaling), so its bottom buttons
+        # stay reachable by scrolling instead of being cut off.
+        scroll = ScrollableFrame(self)
+        scroll.pack(fill=tk.BOTH, expand=True)
+        body = scroll.body
 
-        title = ttk.Label(self, text="Payments", font=("", 14, "bold"))
+
+        title = ttk.Label(body, text="Payments", font=("", 14, "bold"))
         title.pack(anchor=tk.W, padx=10, pady=(10, 4))
 
         # -- booking picker --
-        picker = ttk.LabelFrame(self, text="Booking", padding=10)
+        picker = ttk.LabelFrame(body, text="Booking", padding=10)
         picker.pack(fill=tk.X, padx=10, pady=5)
         booking_label = ttk.Label(picker, text="Booking:")
         booking_label.grid(row=0, column=0, sticky=tk.W, padx=5, pady=3)
@@ -1745,7 +1867,7 @@ class PaymentsScreen(ttk.Frame):
         load_button.grid(row=0, column=2, padx=8, pady=3)
 
         # -- balance display --
-        balance = ttk.Frame(self)
+        balance = ttk.Frame(body)
         balance.pack(fill=tk.X, padx=10, pady=5)
         self.total_label = ttk.Label(balance, text="Total: —",
                                      font=("", 11, "bold"))
@@ -1759,7 +1881,7 @@ class PaymentsScreen(ttk.Frame):
         self.status_label.pack(side=tk.LEFT, padx=10)
 
         # -- new payment form (grid) --
-        form = ttk.LabelFrame(self, text="Record a payment", padding=10)
+        form = ttk.LabelFrame(body, text="Record a payment", padding=10)
         form.pack(fill=tk.X, padx=10, pady=5)
         self.amount_var = tk.StringVar()
         self.method_var = tk.StringVar(value="Cash")
@@ -1786,10 +1908,10 @@ class PaymentsScreen(ttk.Frame):
                            padx=5, pady=5)
 
         # -- payment history --
-        history_label = ttk.Label(self, text="Payment history",
+        history_label = ttk.Label(body, text="Payment history",
                                   font=("", 11, "bold"))
         history_label.pack(anchor=tk.W, padx=10, pady=(8, 2))
-        self.tree, tree_frame = make_tree(self, [
+        self.tree, tree_frame = make_tree(body, [
             ("id", "Payment", 80),
             ("date", "Date", 180),
             ("amount", "Amount", 130),
@@ -1797,7 +1919,7 @@ class PaymentsScreen(ttk.Frame):
             ("note", "Note", 250),
         ])
         tree_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 10))
-        self.info_label = ttk.Label(self, text="")
+        self.info_label = ttk.Label(body, text="")
         self.info_label.pack(anchor=tk.W, padx=10)
 
     # -- data loading ------------------------------------------------------
@@ -1920,13 +2042,20 @@ class ReportsScreen(ttk.Frame):
         self.app = app
         self._current_rows: list[dict] = []
         self._current_fieldnames: list[str] = []
+        # Scrollable content: this screen can be taller than a small
+        # window (and at high display scaling), so its bottom buttons
+        # stay reachable by scrolling instead of being cut off.
+        scroll = ScrollableFrame(self)
+        scroll.pack(fill=tk.BOTH, expand=True)
+        body = scroll.body
 
-        title = ttk.Label(self, text="Search & Reports",
+
+        title = ttk.Label(body, text="Search & Reports",
                           font=("", 14, "bold"))
         title.pack(anchor=tk.W, padx=10, pady=(10, 4))
 
         # -- report picker --
-        picker = ttk.Frame(self)
+        picker = ttk.Frame(body)
         picker.pack(fill=tk.X, padx=10, pady=2)
         report_label = ttk.Label(picker, text="Report:")
         report_label.pack(side=tk.LEFT)
@@ -1938,7 +2067,7 @@ class ReportsScreen(ttk.Frame):
         report_combo.bind("<<ComboboxSelected>>", self._on_report_change)
 
         # -- filters (one row; fields are shown/hidden per report) --
-        filters = ttk.Frame(self)
+        filters = ttk.Frame(body)
         filters.pack(fill=tk.X, padx=10, pady=2)
         from_label = ttk.Label(filters, text="From (YYYY-MM-DD):")
         from_label.pack(side=tk.LEFT)
@@ -1964,7 +2093,7 @@ class ReportsScreen(ttk.Frame):
         export_button.pack(side=tk.LEFT)
 
         # -- table (columns are rebuilt for each report) --
-        self.tree_frame_holder = ttk.Frame(self)
+        self.tree_frame_holder = ttk.Frame(body)
         self.tree_frame_holder.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         self.tree = None
         self.tree_frame = None
@@ -1980,7 +2109,7 @@ class ReportsScreen(ttk.Frame):
             ("remaining", "Remaining", 110),
         ])
 
-        self.info_label = ttk.Label(self, text="")
+        self.info_label = ttk.Label(body, text="")
         self.info_label.pack(anchor=tk.W, padx=10, pady=(0, 10))
         self._on_report_change()
 
