@@ -41,8 +41,8 @@ this edition deliberately does not.)
 **Get the code:**
 
 ```bash
-git clone https://github.com/el3ssal/IS_Project.git
-cd IS_Project
+git clone https://github.com/el3ssal/IS201-Course-Project.git
+cd IS201-Course-Project
 ```
 
 The default branch (`main`) is the desktop edition. No extra checkout

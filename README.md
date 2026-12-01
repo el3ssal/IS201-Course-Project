@@ -75,7 +75,7 @@ dependencies and no `requirements.txt`.
 
 ```bash
 git clone <repository-url>
-cd IS_Project
+cd IS201-Course-Project
 python3 --version        # must be 3.12.3
 python3 -c "import tkinter; print(tkinter.TkVersion)"   # must print 8.6
 ```
