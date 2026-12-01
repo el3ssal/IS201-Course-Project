@@ -1,4 +1,3 @@
-
 # Contributing — Wedding Hall Management System (Tkinter Desktop Edition)
 
 This is a team project for the Introduction to IS course (IS201, Benha
