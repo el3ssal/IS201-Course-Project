@@ -1,6 +1,6 @@
 # Wedding Hall Management System — Tkinter Desktop Edition
 
-A desktop application for managing a wedding hall, built for the
+A desktop application for managing a wedding hall, built for the   
 Introduction to Information Systems (IS201) course project at Benha
 University, Faculty of Computers and Artificial Intelligence.
 
