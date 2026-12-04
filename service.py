@@ -1140,6 +1140,51 @@ class BookingService:
                     f"Booking #{booking_id} is already cancelled.")
         return booking_id
 
+    def delete_booking(self, booking_id: int, force: bool = False) -> None:
+        """Permanently delete a booking, optionally with its payments.
+
+        Deleting is for a booking entered by mistake. A booking with no
+        payments is deleted directly. A booking WITH payments is refused
+        unless ``force=True`` — the caller (the GUI) first shows a
+        confirmation that the payment history will be deleted too, then
+        retries with ``force=True``.
+
+        The check and the deletes run inside ONE ``BEGIN IMMEDIATE``
+        transaction, so a payment racing the delete is either recorded
+        first (then it is counted) or arrives after the row is gone
+        (then it is refused by the foreign key) — never silently lost.
+
+        The booking's extra-service lines are removed automatically
+        (``ON DELETE CASCADE``); payment rows have ``ON DELETE RESTRICT``
+        in the schema, so a forced delete removes them explicitly first.
+        """
+        with self.db.transaction(immediate=True):
+            self.get_booking(booking_id)
+            count = self.db.fetchone(
+                "SELECT COUNT(*) AS n FROM payments WHERE booking_id = ?",
+                (booking_id,),
+            )["n"]
+            if count and not force:
+                raise ValidationError(
+                    f"Booking #{booking_id} has {count} recorded payment(s). "
+                    "Deleting it would also delete that payment history — "
+                    "confirm the delete to proceed."
+                )
+            if count:
+                self.db.execute(
+                    "DELETE FROM payments WHERE booking_id = ?",
+                    (booking_id,),
+                )
+            try:
+                self.db.execute(
+                    "DELETE FROM bookings WHERE id = ?", (booking_id,)
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ValidationError(
+                    f"Cannot delete booking #{booking_id}: it is still "
+                    f"referenced ({exc})."
+                ) from exc
+
 
 # -- payments ---------------------------------------------------------------
 
