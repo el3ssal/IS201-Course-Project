@@ -857,7 +857,7 @@ def main() -> int:
             passed += 1
     print("=" * 60)
     print(f"{passed}/{len(TESTS)} tests passed.")
-    if passed == len(TESTS):
+    if passed == len(TESTS):                                                          
         print("ALL TESTS PASSED")
         return 0
     print("SOME TESTS FAILED")
