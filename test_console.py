@@ -89,7 +89,7 @@ def make_catalog(db: Database) -> dict:
 
 
 def make_booking(bookings: BookingService, ids: dict, **overrides) -> int:
-    """Create the standard test booking (110 guests, 18:00-20:00, 10% off)."""
+    """Create the standatrd test booking (110 guests, 18:00-20:00, 10% off)."""
     kwargs = {
         "customer_id": ids["customer_id"],
         "hall_id": ids["hall_id"],
