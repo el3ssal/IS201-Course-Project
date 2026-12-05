@@ -5,8 +5,8 @@ University, 2026/2027). Everyone on the team of 6 follows the learning
 roadmap in `TEAM_PLAN.md` — there are no permanent module assignments, and
 every member is expected to understand the whole system.
 
-## Environment setup
-
+## Environment.     setup
+  
 **Python version**
 
 Tested with Python 3.12.3. Other Python versions have not been verified.
