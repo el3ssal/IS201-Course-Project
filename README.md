@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" alt="Wedding Hall icon" width="96" height="96"></p>
+
 # Wedding Hall Management System — Tkinter Desktop Edition
 
 
