@@ -69,7 +69,7 @@ models, and service layers — no GUI needed):
 python3 test_console.py
 ```
 
-Expected output: `11/11 tests passed` and `ALL TESTS PASSED`. If any test
+Expected output: `12/12 tests passed` and `ALL TESTS PASSED`. If any test
 fails, do not start new work on top of it — report it in the team group
 first.
 
@@ -81,10 +81,10 @@ first.
 | `schema.sql` | Database schema (8 tables) — the only place SQL DDL lives |
 | `database.py` | Data tier — connections, `PRAGMA foreign_keys = ON`, placeholders |
 | `models.py` | Models — `Customer`, `Hall`, `Package`, `Service`, `Booking`, `Payment`, `ValidationError` |
-| `service.py` | Logic tier — all business rules (BR-01–BR-18), pricing, availability, reports, CSV export |
+| `service.py` | Logic tier — all business rules (BR-01–BR-19), pricing, availability, reports, CSV export |
 | `gui.py` | Presentation tier — the whole GUI in ONE file (TA W10 pattern): app shell (main window, sidebar, 7 screens, status bar), shared helpers (money, dialogs, Treeview) and the seven screens; `App` takes an initialized database + the six services from `main.py` (no `run()` — `main.py` does the wiring) |
 | `test_console.py` | Console tests (8 scenarios) against an in-memory database |
-| `docs/REQUIREMENTS.md` | Full specification (FR-01–FR-52, BR-01–BR-18, V-01–V-14) |
+| `docs/REQUIREMENTS.md` | Full specification (FR-01–FR-53, BR-01–BR-19, V-01–V-14) |
 | `docs/DATABASE_DESIGN.md` | Database design (8 tables, relationships, normalization) |
 | `docs/diagrams/` | Diagrams: ERD, Mapping, Use Case, Activity, Sequence, DFD (`.mmd` + `.png` + `.svg`) |
 
@@ -165,7 +165,7 @@ commit; do not bundle a rename and a behavior change in the same commit.
 **Pull Requests.** When the branch is ready:
 
 1. Run the full test suite (`python3 test_console.py`) — it must be
-   `11/11` green. A PR with a failing test is not reviewed.
+   `12/12` green. A PR with a failing test is not reviewed.
 2. Push the branch and open a Pull Request against `main`.
 3. In the PR description, say what changed, which requirement it covers
    (for example `FR-32`, `BR-01`), and what you tested.
@@ -184,7 +184,7 @@ git merge main
 ```
 
 Resolve each conflict in favor of the correct behavior (not just the
-newer change), then re-run `python3 test_console.py` and confirm `11/11`
+newer change), then re-run `python3 test_console.py` and confirm `12/12`
 before pushing again. If a conflict touches `service.py`, `models.py`, or
 `database.py`, say so in the team group before resolving — those files are
 shared by everyone. If you are unsure which side is right, ask instead of
@@ -192,7 +192,7 @@ guessing: a wrongly resolved conflict can silently break a business rule.
 
 ## Testing before merging
 
-- `python3 test_console.py` must print `11/11 tests passed` / `ALL TESTS PASSED`.
+- `python3 test_console.py` must print `12/12 tests passed` / `ALL TESTS PASSED`.
 - Every behavior change needs a matching check: either a new console-test
   scenario in `test_console.py` or a documented manual check in the PR
   (steps + expected result).

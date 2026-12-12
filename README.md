@@ -42,23 +42,35 @@ macOS it ships with the standard Python installer.
   only into an empty database, and only after a confirmation dialog.
 - **Customers** — full CRUD, search by name or phone, duplicate
   phone prevention (spaces ignored), email format validation, and
-  a customer's bookings.
+  a customer's bookings. The phone number must be exactly 11 digits
+  starting with 01 (spaces are ignored and it is stored clean).
+  Input fields reject obviously wrong characters as you type:
+  phone and number fields take digits only, prices allow at most
+  two decimals, the email field takes no spaces, and date/time
+  fields format themselves while typing (`20261225` becomes
+  `2026-12-25`, `1830` becomes `18:30`).
 - **Halls** — full CRUD, three statuses (Active / Maintenance /
   Inactive), search by name, filter by status. Only Active halls
   can receive new bookings.
 - **Packages & Services** — packages and services with CRUD and
   activate/deactivate, and a Many-to-Many link (a package includes
   several services; a service belongs to several packages).
-- **Bookings** — create / view / update / cancel, search and
+- **Bookings** — create / view / update / cancel / delete, search and
   filters (date, hall, customer, status), an itemized price
   preview before saving, and availability checking. Overlapping
   bookings for the same hall are rejected (half-open interval
   rule); adjacent bookings are accepted. A booking with payments
-  cannot change price-affecting details.
+  cannot change price-affecting details. Deleting is permanent and
+  meant for a booking entered by mistake; if the booking has
+  recorded payments, a confirmation names the paid amount and
+  warns that its payment history will be deleted too (nothing is
+  removed silently).
 - **Payments** — record payments (Cash, Bank transfer, Card),
   see total / paid / remaining, and the payment history.
-  Payments are append-only. When payments reach 30% of the
-  booking total, the booking becomes Confirmed automatically.
+  Payments are append-only while a booking exists; they are removed
+  only when the booking itself is deleted after an explicit
+  confirmation. When payments reach 30% of the booking total, the
+  booking becomes Confirmed automatically.
 - **Search & Reports** — Bookings Report, Payments Report and
   Hall Booking Summary, with filters and CSV export
   (`csv.DictWriter`, UTF-8 with BOM, file chosen with a save dialog).
@@ -112,8 +124,9 @@ open a window. They cover the three required cases (invalid input
 rejected, booking conflict prevented with adjacent bookings
 accepted, payment and deposit confirmation) plus focused extras
 (foreign keys, edit restrictions, price freeze after payment,
-strict dates, cancellation safety, reports, CSV export, demo seed).
-Expected output: `11/11 tests passed. ALL TESTS PASSED`.
+strict dates, cancellation safety, booking delete, reports, CSV
+export, demo seed).
+Expected output: `12/12 tests passed. ALL TESTS PASSED`.
 
 ## Database overview
 

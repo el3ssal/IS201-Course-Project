@@ -10,7 +10,7 @@ Run:  python3 test_console.py
 
 The three required cases (spec §24) are test 1 (invalid input),
 test 2 (booking conflict) and test 3 (payment & confirmation).
-Tests 4–11 are small focused extras that stay understandable.
+Tests 4–12 are small focused extras that stay understandable.
 """
 
 from __future__ import annotations
@@ -115,12 +115,18 @@ def test_invalid_input() -> None:
     bookings = BookingService(db)
     ids = make_catalog(db)
 
-    # Empty name, missing phone, bad email — all rejected.
+    # Empty name, missing phone, bad email, bad phone — all rejected.
+    # Phone rule: exactly 11 digits starting with 01 (spaces ignored).
     for name, phone, email in [
         ("", "01000000002", None),
         ("No Phone", "", None),
         ("Bad Email", "01000000003", "not-an-email"),
         ("Bad Email 2", "01000000004", "missing-dot@domain"),
+        ("Letters in Phone", "0100abc4567", None),
+        ("Short Phone", "0100000001", None),          # 10 digits
+        ("Long Phone", "010000000012", None),         # 12 digits
+        ("Not 01 Prefix", "02000000001", None),       # 11 digits, starts 02
+        ("Dashes in Phone", "0100-000-0005", None),
     ]:
         try:
             customers.add_customer(name, phone, email)
@@ -138,6 +144,10 @@ def test_invalid_input() -> None:
         pass
     else:
         raise AssertionError("duplicate normalized phone was accepted")
+
+    # A valid number written with spaces is accepted and stored clean.
+    spaced_id = customers.add_customer("Spaced Phone", "0100 000 0099")
+    assert customers.get_customer(spaced_id).phone == "01000000099"
 
     # Invalid bookings — each one must be rejected with ValidationError.
     bad = [
@@ -757,6 +767,76 @@ def test_cancellation_safety() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Test 12 — permanent booking delete (FR-53, BR-19)
+# ---------------------------------------------------------------------------
+
+def test_booking_delete() -> None:
+    db = fresh_db()
+    bookings = BookingService(db)
+    payments = PaymentService(db)
+    ids = make_catalog(db)
+
+    # 1) An unpaid booking can be deleted; its extra-service lines go too.
+    booking_id = make_booking(
+        bookings, ids, services=[(ids["photo_id"], 1)])
+    bookings.delete_booking(booking_id)
+    try:
+        bookings.get_booking(booking_id)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("deleted booking still exists")
+    left = db.fetchone(
+        "SELECT COUNT(*) AS n FROM booking_services WHERE booking_id = ?",
+        (booking_id,),
+    )["n"]
+    assert left == 0, "deleted booking left extra-service lines behind"
+
+    # 2) Deleting releases the time slot for a new booking.
+    second_id = make_booking(bookings, ids)
+    assert second_id != booking_id
+
+    # 3) A paid booking is not deleted silently: without force the
+    #    service refuses and the booking (and its payment) stay.
+    payments.record_payment(second_id, 100_000, "Cash")
+    try:
+        bookings.delete_booking(second_id)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("paid booking was deleted without force")
+    assert bookings.get_booking(second_id).id == second_id
+    assert len(payments.list_payments_for_booking(second_id)) == 1
+
+    # 4) After explicit confirmation (force=True) the booking AND its
+    #    payment history are deleted — nothing is left behind.
+    bookings.delete_booking(second_id, force=True)
+    try:
+        bookings.get_booking(second_id)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("forced delete left the booking behind")
+    paid_rows = db.fetchone(
+        "SELECT COUNT(*) AS n FROM payments WHERE booking_id = ?",
+        (second_id,),
+    )["n"]
+    assert paid_rows == 0, "forced delete left payments behind"
+
+    # 5) A Cancelled booking can be deleted for cleanup, and deleting
+    #    a booking that does not exist is rejected.
+    third_id = make_booking(bookings, ids)
+    bookings.cancel_booking(third_id)
+    bookings.delete_booking(third_id)
+    try:
+        bookings.delete_booking(999_999)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("deleting a missing booking was allowed")
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -772,6 +852,7 @@ TESTS = [
     ("9. Price freeze after payment (BR-06/BR-07)", test_price_freeze_after_payment),
     ("10. Strict date format (canonical YYYY-MM-DD)", test_strict_date_format),
     ("11. Cancellation safety (atomic cancel, concurrent)", test_cancellation_safety),
+    ("12. Booking delete (paid needs confirmation)", test_booking_delete),
 ]
 
 

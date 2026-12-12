@@ -30,6 +30,7 @@ logic tier never imports tkinter, imports go downward only
 
 from __future__ import annotations
 
+import re
 import sqlite3
 import tkinter as tk
 from decimal import Decimal, InvalidOperation
@@ -94,6 +95,98 @@ def parse_int(text: str, label: str) -> int:
         return int(raw)
     except ValueError:
         raise ValidationError(f"{label} must be a whole number.") from None
+
+
+# -- input filters ----------------------------------------------------------
+# Attached to Entry widgets so obviously wrong characters cannot be typed
+# at all (letters in a phone field, a second dot in a price, ...), and
+# date/time fields format themselves while typing (20261225 -> 2026-12-25).
+# These are a convenience only: the model/service layer still validates
+# every value on save, so bad data cannot reach the database even if it
+# arrives from somewhere other than these screens.
+
+def _attach_entry_filter(entry: ttk.Entry, pattern: re.Pattern,
+                         max_len: int | None = None) -> None:
+    """Let ``entry`` accept only text that fully matches ``pattern``."""
+
+    def validate(proposed: str) -> bool:
+        if max_len is not None and len(proposed) > max_len:
+            return False
+        return pattern.fullmatch(proposed) is not None
+
+    callback = entry.register(validate)
+    entry.configure(validate="key", validatecommand=(callback, "%P"))
+    entry._filter_callback = callback  # keep the Tk command alive
+
+
+def filter_digits(entry: ttk.Entry) -> None:
+    """Whole numbers only (0-9, no sign, no letters)."""
+    _attach_entry_filter(entry, re.compile(r"[0-9]*"))
+
+
+def filter_money(entry: ttk.Entry) -> None:
+    """A non-negative amount with at most two decimals."""
+    _attach_entry_filter(entry, re.compile(r"[0-9]*(\.[0-9]{0,2})?"))
+
+
+def filter_phone(entry: ttk.Entry) -> None:
+    """Digits only, at most 11 (the model checks the 01 rule on save)."""
+    _attach_entry_filter(entry, re.compile(r"[0-9]*"), max_len=11)
+
+
+def filter_no_spaces(entry: ttk.Entry) -> None:
+    """Anything except whitespace (used for email addresses)."""
+    _attach_entry_filter(entry, re.compile(r"\S*"))
+
+
+def _attach_auto_format(entry: ttk.Entry, var: tk.StringVar,
+                        groups: tuple[int, ...], separator: str) -> None:
+    """Format digits into groups while typing, e.g. groups (4, 2, 2)
+    with '-' turns 20261225 into 2026-12-25. Non-digits are dropped,
+    extra digits are ignored, and backspacing over a separator also
+    removes a digit so deletion never gets stuck on the separator."""
+    initial = var.get()
+    state = {
+        "busy": False,
+        "digits": "".join(ch for ch in initial if ch.isdigit()),
+        "text": initial,
+    }
+
+    def on_write(*_args) -> None:
+        if state["busy"]:
+            return
+        text = var.get()
+        digits = "".join(ch for ch in text if ch.isdigit())
+        if digits == state["digits"] and len(text) < len(state["text"]):
+            digits = digits[:-1]  # deleted a separator: drop a digit too
+        digits = digits[:sum(groups)]
+        parts, pos = [], 0
+        for size in groups:
+            part = digits[pos:pos + size]
+            if part:
+                parts.append(part)
+            pos += size
+        formatted = separator.join(parts)
+        state["digits"], state["text"] = digits, formatted
+        if formatted != text:
+            state["busy"] = True
+            try:
+                var.set(formatted)
+            finally:
+                state["busy"] = False
+            entry.icursor(tk.END)
+
+    var.trace_add("write", on_write)
+
+
+def filter_date(entry: ttk.Entry, var: tk.StringVar) -> None:
+    """Auto-format a date as YYYY-MM-DD while typing digits."""
+    _attach_auto_format(entry, var, (4, 2, 2), "-")
+
+
+def filter_time(entry: ttk.Entry, var: tk.StringVar) -> None:
+    """Auto-format a time as HH:MM while typing digits."""
+    _attach_auto_format(entry, var, (2, 2), ":")
 
 
 def show_error(title: str, message: str) -> None:
@@ -443,6 +536,10 @@ class CustomersScreen(ttk.Frame):
             label.grid(row=row, column=0, sticky=tk.W, padx=5, pady=3)
             entry = ttk.Entry(form, textvariable=var, width=50)
             entry.grid(row=row, column=1, sticky=tk.EW, padx=5, pady=3)
+            if text == "Phone:":
+                filter_phone(entry)
+            elif text == "Email (optional):":
+                filter_no_spaces(entry)
             self.entries[text] = entry
         form.columnconfigure(1, weight=1)
 
@@ -515,7 +612,7 @@ class CustomersScreen(ttk.Frame):
             return
         self.selected_customer_id = customer.id
         self.name_var.set(customer.name)
-        self.phone_var.set(customer.phone)
+        self.phone_var.set(customer.phone.replace(" ", ""))
         self.email_var.set(customer.email or "")
         self.address_var.set(customer.address or "")
         self.notes_var.set(customer.notes or "")
@@ -678,10 +775,12 @@ class HallsScreen(ttk.Frame):
         capacity_entry = ttk.Entry(form, textvariable=self.capacity_var,
                                    width=20)
         capacity_entry.grid(row=1, column=1, sticky=tk.W, padx=5, pady=3)
+        filter_digits(capacity_entry)
         price_label = ttk.Label(form, text="Base price (EGP):")
         price_label.grid(row=2, column=0, sticky=tk.W, padx=5, pady=3)
         price_entry = ttk.Entry(form, textvariable=self.price_var, width=20)
         price_entry.grid(row=2, column=1, sticky=tk.W, padx=5, pady=3)
+        filter_money(price_entry)
         status_label = ttk.Label(form, text="Status:")
         status_label.grid(row=3, column=0, sticky=tk.W, padx=5, pady=3)
         status_combo = ttk.Combobox(form, textvariable=self.status_var,
@@ -958,6 +1057,10 @@ class CatalogScreen(ttk.Frame):
             label.grid(row=row, column=0, sticky=tk.W, padx=5, pady=2)
             entry = ttk.Entry(form_frame, textvariable=var, width=25)
             entry.grid(row=row, column=1, sticky=tk.EW, padx=5, pady=2)
+            if text in ("Base price (EGP):", "Extra guest price (EGP):"):
+                filter_money(entry)
+            elif text in ("Included guests:", "Min. duration (minutes):"):
+                filter_digits(entry)
         form_frame.columnconfigure(1, weight=1)
 
         buttons = ttk.Frame(form_frame)
@@ -1009,6 +1112,8 @@ class CatalogScreen(ttk.Frame):
             label.grid(row=row, column=0, sticky=tk.W, padx=5, pady=2)
             entry = ttk.Entry(form_frame, textvariable=var, width=25)
             entry.grid(row=row, column=1, sticky=tk.EW, padx=5, pady=2)
+            if text == "Unit price (EGP):":
+                filter_money(entry)
         type_label = ttk.Label(form_frame, text="Pricing type:")
         type_label.grid(row=3, column=0, sticky=tk.W, padx=5, pady=2)
         type_combo = ttk.Combobox(form_frame, textvariable=self.svc_type_var,
@@ -1407,11 +1512,21 @@ class BookingsScreen(ttk.Frame):
             form, 1, 0, "Package:", self.package_var)
         self.package_combo.bind("<<ComboboxSelected>>",
                                 self._on_package_change)
-        self._entry_row(form, 1, 2, "Event date (YYYY-MM-DD):", self.date_var)
-        self._entry_row(form, 2, 0, "Start time (HH:MM):", self.start_var)
-        self._entry_row(form, 2, 2, "End time (HH:MM):", self.end_var)
-        self._entry_row(form, 3, 0, "Guests:", self.guests_var)
-        self._entry_row(form, 3, 2, "Discount % (0–20):", self.discount_var)
+        date_entry = self._entry_row(form, 1, 2, "Event date (YYYY-MM-DD):",
+                                     self.date_var)
+        filter_date(date_entry, self.date_var)
+        start_entry = self._entry_row(form, 2, 0, "Start time (HH:MM):",
+                                      self.start_var)
+        filter_time(start_entry, self.start_var)
+        end_entry = self._entry_row(form, 2, 2, "End time (HH:MM):",
+                                    self.end_var)
+        filter_time(end_entry, self.end_var)
+        guests_entry = self._entry_row(form, 3, 0, "Guests:",
+                                       self.guests_var)
+        filter_digits(guests_entry)
+        discount_entry = self._entry_row(form, 3, 2, "Discount % (0–20):",
+                                         self.discount_var)
+        filter_digits(discount_entry)
         notes_label = ttk.Label(form, text="Notes (optional):")
         notes_label.grid(row=4, column=0, sticky=tk.W, padx=5, pady=3)
         notes_entry = ttk.Entry(form, textvariable=self.notes_var, width=60)
@@ -1457,6 +1572,9 @@ class BookingsScreen(ttk.Frame):
         cancel_button = ttk.Button(buttons, text="Cancel Booking",
                                    command=self._cancel_booking)
         cancel_button.pack(side=tk.LEFT, padx=2)
+        delete_button = ttk.Button(buttons, text="Delete Booking",
+                                   command=self._delete_booking)
+        delete_button.pack(side=tk.LEFT, padx=2)
         new_button = ttk.Button(buttons, text="New Booking",
                                 command=self._clear_form)
         new_button.pack(side=tk.LEFT, padx=2)
@@ -1634,6 +1752,7 @@ class BookingsScreen(ttk.Frame):
             qty_entry = ttk.Entry(self.checklist_frame, textvariable=qty,
                                   width=6)
             qty_entry.grid(row=row, column=2, sticky=tk.W, padx=5)
+            filter_digits(qty_entry)
             self._service_rows.append({
                 "service_id": service.id, "chosen": chosen, "qty": qty,
             })
@@ -1788,21 +1907,59 @@ class BookingsScreen(ttk.Frame):
             show_error("Cancel Booking",
                        "Select a booking from the table first.")
             return
+        booking_id = self.selected_booking_id
         if not ask_yes_no(
             "Cancel Booking",
-            f"Cancel booking #{self.selected_booking_id}? "
+            f"Cancel booking #{booking_id}? "
             "The hall's time slot will be released; "
             "recorded payments are kept."):
             return
         try:
-            self.app.bookings.cancel_booking(self.selected_booking_id)
+            self.app.bookings.cancel_booking(booking_id)
         except ValidationError as exc:
             show_error("Cancel Booking", str(exc))
             return
         show_info("Cancel Booking", "Booking was cancelled.")
         self._clear_form()
         self.app.refresh_all()
-        self.app.status(f"Booking #{self.selected_booking_id} cancelled.")
+        self.app.status(f"Booking #{booking_id} cancelled.")
+
+    def _delete_booking(self) -> None:
+        if self.selected_booking_id is None:
+            show_error("Delete Booking",
+                       "Select a booking from the table first.")
+            return
+        booking_id = self.selected_booking_id
+        try:
+            balance = self.app.payments.get_booking_balance(booking_id)
+        except ValidationError as exc:
+            show_error("Delete Booking", str(exc))
+            return
+        paid = int(balance["total_paid"])
+        if paid:
+            message = (
+                f"Permanently delete booking #{booking_id}?\n\n"
+                f"It has recorded payments ({fmt_money(paid)} paid). "
+                "Deleting it will also delete its payment history. "
+                "This cannot be undone."
+            )
+        else:
+            message = (
+                f"Permanently delete booking #{booking_id}? "
+                "This cannot be undone."
+            )
+        if not ask_yes_no("Delete Booking", message):
+            return
+        try:
+            self.app.bookings.delete_booking(booking_id,
+                                             force=bool(paid))
+        except ValidationError as exc:
+            show_error("Delete Booking", str(exc))
+            return
+        show_info("Delete Booking", "Booking was deleted.")
+        self._clear_form()
+        self.app.refresh_all()
+        self.app.status(f"Booking #{booking_id} deleted.")
 
     def _clear_form(self) -> None:
         self.selected_booking_id = None
@@ -1890,6 +2047,7 @@ class PaymentsScreen(ttk.Frame):
         amount_label.grid(row=0, column=0, sticky=tk.W, padx=5, pady=3)
         amount_entry = ttk.Entry(form, textvariable=self.amount_var, width=20)
         amount_entry.grid(row=0, column=1, sticky=tk.W, padx=5, pady=3)
+        filter_money(amount_entry)
         method_label = ttk.Label(form, text="Method:")
         method_label.grid(row=0, column=2, sticky=tk.W, padx=5, pady=3)
         method_combo = ttk.Combobox(form, textvariable=self.method_var,
@@ -2074,11 +2232,13 @@ class ReportsScreen(ttk.Frame):
         self.from_var = tk.StringVar()
         from_entry = ttk.Entry(filters, textvariable=self.from_var, width=12)
         from_entry.pack(side=tk.LEFT, padx=5)
+        filter_date(from_entry, self.from_var)
         to_label = ttk.Label(filters, text="To:")
         to_label.pack(side=tk.LEFT)
         self.to_var = tk.StringVar()
         to_entry = ttk.Entry(filters, textvariable=self.to_var, width=12)
         to_entry.pack(side=tk.LEFT, padx=5)
+        filter_date(to_entry, self.to_var)
         self.choice_label = ttk.Label(filters, text="Status:")
         self.choice_label.pack(side=tk.LEFT, padx=(8, 2))
         self.choice_var = tk.StringVar()

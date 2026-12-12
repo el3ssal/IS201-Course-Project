@@ -75,7 +75,7 @@ Customer fields: `id`, `name`, `phone`, `email` (optional), `address` (optional)
 - **FR-07** A customer can be deleted only when no dependent bookings exist.
 - **FR-08** Search customers by name or phone.
 - **FR-09** View a customer's details together with that customer's bookings.
-- **FR-10** Name is required (non-empty); phone is required.
+- **FR-10** Name is required (non-empty); phone is required and must be exactly 11 digits starting with `01` (an Egyptian mobile number; spaces are ignored before the check, so `0100 000 0001` is accepted and stored as `01000000001`).
 - **FR-11** Phone numbers are normalized (spaces removed/trimmed) before duplicate checking; duplicate normalized phones are rejected.
 - **FR-12** Email format is validated when an email is supplied; invalid format is rejected with a clear error message. No National ID verification or encryption is performed.
 
@@ -156,7 +156,7 @@ Payment fields: `id`, `booking_id`, `amount`, `method`, `paid_at`, `note`. Metho
 - **FR-42** Select a booking and show its total price, total paid and remaining balance.
 - **FR-43** Enter a new payment for the selected booking.
 - **FR-44** View the payment history for a booking.
-- **FR-45** Payments are **append-only**: recorded payments cannot be edited or deleted (BR-05).
+- **FR-45** Payments are **append-only** while their booking exists: recorded payments cannot be edited or deleted individually (BR-05). They are removed only when the booking itself is permanently deleted after an explicit confirmation (FR-53, BR-19).
 
 **Payment rules:**
 
@@ -182,6 +182,7 @@ No installments, automatic charges, late fees, or refunds are supported.
 - **FR-50** Reports use `JOIN`, `GROUP BY`, `SUM` and `COUNT` as appropriate.
 - **FR-51** CSV export is an explicit academic requirement: `csv` module, `csv.DictWriter`, `newline=""`, UTF-8 with BOM (`utf-8-sig`), file chosen via `tkinter.filedialog.asksaveasfilename()`; the export covers the currently selected report and its filtered results. No Pandas or Excel library is used.
 - **FR-52** **Load Demo Data (Dashboard):** a manual button on the Dashboard loads the demo dataset (2 demo halls, 1 demo customer, 1 demo package and 2 demo services, all named with a `(demo)` suffix, via `seed_demo_data()`); it shows a confirmation dialog first, works only on an empty database (refused with an error when any customer, hall, package, service or booking exists), and never runs automatically on launch.
+- **FR-53** **Delete booking (permanent):** a "Delete Booking" button on the Bookings screen permanently deletes the selected booking (for a booking entered by mistake; cancelling remains the normal way to end a real booking). Any booking may be deleted, including a `Cancelled` one. If the booking has recorded payments, an explicit confirmation first names the paid amount and warns that the payment history will be deleted too; without that confirmation nothing is removed. The delete runs in one `BEGIN IMMEDIATE` transaction (BR-19) and frees the hall's time slot.
 
 ## 5. Data Model (summary)
 
@@ -202,7 +203,7 @@ Entities (all with `id INTEGER PRIMARY KEY AUTOINCREMENT` unless a composite key
 
 | Priority | Requirements |
 |---|---|
-| **Must have** | FR-01–FR-52 (all seven modules, price calculation, availability check, 30% deposit rule, CSV export, demo-data button); BR-01–BR-18; V-01–V-14; NFR-01–NFR-06. Without these the system does not meet instructor-deck slide 2. |
+| **Must have** | FR-01–FR-53 (all seven modules, price calculation, availability check, 30% deposit rule, CSV export, demo-data button, booking delete); BR-01–BR-19; V-01–V-14; NFR-01–NFR-06. Without these the system does not meet instructor-deck slide 2. |
 | **Should have** | Dashboard polish (FR-01–FR-05 are already Must, but extra summary cards are Should); printable booking summary. |
 | **Could have** | Simple single-user login (TA W10 lists login only as a bonus; the approved baseline puts user login out of scope for the initial version — see §3.3 item 20; adding it later needs a team decision, re-analysis Q-05). |
 | **Won't have (this version)** | Everything in §3.3, including quotations, contracts, installments, refunds, RBAC, notifications/audit logs, AI/smart scheduling, multilingual UI, and any web/network feature. |
@@ -215,7 +216,7 @@ Entities (all with `id INTEGER PRIMARY KEY AUTOINCREMENT` unless a composite key
 | BR-02 | Deposit rule: Required Deposit = 30% of booking total; when accumulated payments reach/exceed it, `Pending` → `Confirmed` automatically after a successful payment. |
 | BR-03 | Discount cap: discount ≤ 20% of the subtotal. |
 | BR-04 | Money is stored as integer piasters (1 EGP = 100 piasters); no floating-point for stored money. |
-| BR-05 | Payments are append-only: no edit/delete of recorded payments. |
+| BR-05 | Payments are append-only while their booking exists: no edit/delete of recorded payments. The single exception is FR-53/BR-19: deleting the booking itself, after explicit confirmation, removes its payment history with it. |
 | BR-06 | Edit restriction: no price-affecting edit once a payment exists; a paid booking can still be cancelled; historical payments are never silently modified. |
 | BR-07 | Prices are frozen at booking time (`hall_price_at_booking`, `package_price_at_booking`, `extra_guest_cost_at_booking`, `price_at_booking` per service); later catalogue changes never rewrite a saved booking. |
 | BR-08 | Guests ≤ hall capacity (V-05); guests must be positive (V-04). |
@@ -229,17 +230,19 @@ Entities (all with `id INTEGER PRIMARY KEY AUTOINCREMENT` unless a composite key
 | BR-16 | `Pending` bookings occupy the hall schedule; `Cancelled` bookings do not; there is no automatic expiration and no background process. |
 | BR-17 | Total paid = `SUM(payments.amount)`; remaining = total − total paid; no duplicated `deposit_paid` field is stored in `bookings`. |
 | BR-18 | No National IDs or other unnecessary sensitive personal information are stored. |
+| BR-19 | Booking delete is permanent and explicit: any booking (including `Cancelled`) may be deleted; a booking with payments is deleted only after a confirmation naming the paid amount and warning that the payment history goes with it; the check and the deletes run in one `BEGIN IMMEDIATE` transaction so a racing payment is never silently lost. |
 
 ## 9. Major Use Cases
 
 | # | Use case | Actor | Preconditions | Main flow | Alternate / error flows |
 |---|---|---|---|---|---|
-| UC-01 | Add customer | Hall staff (single user) | None | Open Customers → enter name, phone, optional email/address/notes → Save → customer appears in the list. | Empty name / missing phone / duplicate normalized phone / invalid email → clear error, nothing saved (FR-10–FR-12). |
+| UC-01 | Add customer | Hall staff (single user) | None | Open Customers → enter name, phone, optional email/address/notes → Save → customer appears in the list. | Empty name / missing phone / phone not 11 digits starting with 01 / duplicate normalized phone / invalid email → clear error, nothing saved (FR-10–FR-12). |
 | UC-02 | Add hall | Hall staff | None | Open Halls → enter name, capacity, base price, status, facilities → Save → hall listed as `Active`. | Duplicate name / capacity ≤ 0 / negative price → error, nothing saved (FR-17–FR-18). |
 | UC-03 | Create booking | Hall staff | Customer, `Active` hall and `Active` package exist | Open Bookings → pick customer, hall, package, date, start/end times, guests, additional services → Calculate price (itemized breakdown shown) → Check availability → Save → booking created as `Pending` with frozen prices. | Any V-01–V-14 failure (incl. overlap, over-capacity, past date, discount > 20%) → error, nothing saved; adjacent time slot is accepted, overlapping is rejected (BR-01). |
 | UC-04 | Record payment | Hall staff | Booking exists and is not `Cancelled` | Open Payments → select booking (total / paid / remaining shown) → enter amount and method → Save → payment recorded; if accumulated payments reach 30% of the total, booking becomes `Confirmed`. | Amount ≤ 0 / amount > remaining / booking `Cancelled` → error, nothing recorded (PAY-01–PAY-03); recorded payments cannot be edited or deleted (BR-05). |
 | UC-05 | Search | Hall staff | Records exist | Enter criteria (customer name/phone, hall name, booking ID, date, status) → results listed; combine criteria to narrow. | No matches → empty result list with a clear "no results" message; search uses parameterized SQL + `LIKE` (FR-46). |
 | UC-06 | Export report | Hall staff | Report selected, optional filters set | Open Reports → choose one of the three reports → apply period/status filters → Export CSV → choose file via save dialog → CSV written (`utf-8-sig`, `csv.DictWriter`). | No rows match the filter → empty CSV with headers only; cancelled dialog → no file written (FR-51). |
+| UC-07 | Delete booking | Hall staff | Booking exists (entered by mistake) | Open Bookings → select the booking → Delete Booking → confirm → booking removed permanently and the time slot is freed. | Booking has payments → confirmation names the paid amount and warns the payment history will be deleted too; answering No → nothing removed (FR-53, BR-19). |
 
 ## 10. Traceability to Academic Requirements
 
@@ -251,7 +254,7 @@ Entities (all with `id INTEGER PRIMARY KEY AUTOINCREMENT` unless a composite key
 | 3+ classes | `Hall`, `Customer`, `Booking`, `Package`, `Service`, `Payment` models (+ services) |
 | Validation with a custom exception | §4 intro + §6 NFR-04: `ValidationError` raised in the logic tier, shown via `messagebox.showerror` |
 | CRUD + search | FR-06, FR-13, FR-20/21, FR-27–31, FR-46 |
-| 2+ business rules in the logic tier | §8: BR-01–BR-18 (e.g. half-open overlap, 30% deposit, 20% discount cap) |
+| 2+ business rules in the logic tier | §8: BR-01–BR-19 (e.g. half-open overlap, 30% deposit, 20% discount cap) |
 | `try/except` + Info / Error notifications | `try/except ValueError` around numeric input; `messagebox.showinfo` / `showerror` (functional equivalent of the deck's `gr.Info`/`gr.Error` — see note below) |
 | 1 CSV report | FR-47–FR-51: three reports, CSV export required |
 | 3 console test cases incl. bad input | `test_console.py` against `:memory:` SQLite (delivery item; test design is a later phase) |

@@ -1140,6 +1140,57 @@ class BookingService:
                     f"Booking #{booking_id} is already cancelled.")
         return booking_id
 
+    def delete_booking(self, booking_id: int,
+                       force: bool = False) -> int:
+        """Permanently delete a booking (FR-53, BR-19).
+
+        Deleting is for a booking entered by mistake; cancelling is
+        the normal way to end a real booking. Any booking may be
+        deleted, including a ``Cancelled`` one. A booking WITH
+        payments is refused unless ``force=True`` — the caller (the
+        GUI) first shows an explicit confirmation naming the paid
+        amount and warning that the payment history will be deleted
+        too, then retries with ``force=True``.
+
+        The check and the deletes run inside ONE ``BEGIN IMMEDIATE``
+        transaction, so a payment racing the delete is either
+        recorded first (then it is counted) or arrives after the
+        booking row is gone (then the foreign key refuses it) —
+        never silently lost. The booking's extra-service lines are
+        removed automatically (``ON DELETE CASCADE``); payment rows
+        are ``ON DELETE RESTRICT``, so a forced delete removes them
+        explicitly first.
+        """
+        with self.db.transaction(immediate=True):
+            self.get_booking(booking_id)  # raises if it does not exist
+            row = self.db.fetchone(
+                "SELECT COUNT(*) AS n,"
+                " COALESCE(SUM(amount), 0) AS paid"
+                " FROM payments WHERE booking_id = ?",
+                (booking_id,),
+            )
+            if row["n"] and not force:
+                raise ValidationError(
+                    f"Booking #{booking_id} has {row['n']} recorded "
+                    f"payment(s). Deleting it would also delete that "
+                    f"payment history — confirm the delete to proceed."
+                )
+            if row["n"]:
+                self.db.execute(
+                    "DELETE FROM payments WHERE booking_id = ?",
+                    (booking_id,),
+                )
+            try:
+                self.db.execute(
+                    "DELETE FROM bookings WHERE id = ?", (booking_id,)
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ValidationError(
+                    f"Cannot delete booking #{booking_id}: it is still "
+                    f"referenced ({exc})."
+                ) from exc
+        return booking_id
+
 
 # -- payments ---------------------------------------------------------------
 
