@@ -1,0 +1,32 @@
+diff --git a/README.md b/README.md
+index 6937611..3fecbf4 100644
+--- a/README.md
++++ b/README.md
+@@ -32,7 +32,7 @@ seven screens, eight database tables, no external dependencies.
+ | External dependencies | None |
+ 
+ Documented and tested on Python 3.12.3; the core (service + database
+-layers and the 12 console tests) is also verified on Python 3.14.3.
++layers and the 13 console tests) is also verified on Python 3.14.3.
+ The GUI screens still need visual confirmation on newer versions.
+ 
+ On Linux, Tkinter needs the system package (for example
+@@ -132,7 +132,7 @@ accepted, payment and deposit confirmation) plus focused extras
+ (foreign keys, edit restrictions, price freeze after payment,
+ strict dates, cancellation safety, booking delete, reports, CSV
+ export, demo seed).
+-Expected output: `12/12 tests passed. ALL TESTS PASSED`.
++Expected output: `13/13 tests passed. ALL TESTS PASSED`.
+ 
+ ## Database overview
+ 
+@@ -186,8 +186,7 @@ then the services, then the GUI (W10 slide 19).
+ 
+ ## Screenshots
+ 
+-> Screenshot pending: a real screenshot with demo data will be added
+-> here. Run the app and use "Load Demo Data" to see the screens live.
++Real app screenshots are shown above. Run the app and use "Load Demo Data" to see the screens live.
+ 
+ ## Known limitations
+ 
