@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an improvement within the course scope
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should change and why?
+      description: Note the approved scope in docs/REQUIREMENTS.md — login, backup/restore and similar items are documented exclusions.
+    validations:
+      required: true
