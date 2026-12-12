@@ -13,7 +13,7 @@ for page in ["index.html", "index-ar.html"]:
             continue
         if not (docs / ref).exists():
             errors.append(f"{page}: broken internal ref {ref}")
-for asset in ["style.css", "favicon.svg", "diagram.svg", "og-image.png", ".nojekyll"]:
+for asset in ["style.css", "icon.png", "icon-dark.png", "diagram.svg", "og-image.png", ".nojekyll"]:
     if not (docs / asset).exists():
         errors.append(f"missing docs/{asset}")
 if errors:

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" alt="أيقونة قاعة الأفراح" width="96" height="96"></p>
+
 # نظام إدارة قاعات الأفراح — نسخة سطح المكتب Tkinter
 
 
