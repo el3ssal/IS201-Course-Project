@@ -36,7 +36,7 @@ seven screens, eight database tables, no external dependencies.
 | External dependencies | None |
 
 Documented and tested on Python 3.12.3; the core (service + database
-layers and the 12 console tests) is also verified on Python 3.14.3.
+layers and the 13 console tests) is also verified on Python 3.14.3.
 The GUI screens still need visual confirmation on newer versions.
 
 On Linux, Tkinter needs the system package (for example
@@ -190,8 +190,7 @@ then the services, then the GUI (W10 slide 19).
 
 ## Screenshots
 
-> Screenshot pending: a real screenshot with demo data will be added
-> here. Run the app and use "Load Demo Data" to see the screens live.
+Real app screenshots are shown above. Run the app and use "Load Demo Data" to see the screens live.
 
 ## Known limitations
 
