@@ -10,11 +10,12 @@ Run:  python3 test_console.py
 
 The three required cases (spec §24) are test 1 (invalid input),
 test 2 (booking conflict) and test 3 (payment & confirmation).
-Tests 4–12 are small focused extras that stay understandable.
+Tests 4–13 are small focused extras that stay understandable.
 """
 
 from __future__ import annotations
 
+import csv
 import os
 import sqlite3
 import sys
@@ -837,6 +838,35 @@ def test_booking_delete() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Test 13 — CSV formula injection is neutralised on export
+# ---------------------------------------------------------------------------
+
+def test_csv_formula_injection() -> None:
+    rows = [
+        {"name": "=2+2", "amount": -500},
+        {"name": "+SUM(A1:A2)", "amount": 100},
+        {"name": "-2+2", "amount": 0},
+        {"name": "@SUM(A1:A2)", "amount": 0},
+        {"name": "\t=2+2", "amount": 0},
+        {"name": "\r=2+2", "amount": 0},
+        {"name": "Normal Name", "amount": -1},
+    ]
+    path = os.path.join(tempfile.gettempdir(), "formula_injection_test.csv")
+    export_to_csv(rows, path)
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        exported = list(csv.DictReader(f))
+    os.remove(path)
+    # Dangerous leading characters get an apostrophe prefix (literal text);
+    # ordinary strings and numeric values (incl. negatives) are untouched.
+    assert [r["name"] for r in exported] == [
+        "'=2+2", "'+SUM(A1:A2)", "'-2+2", "'@SUM(A1:A2)",
+        "'\t=2+2", "'\r=2+2", "Normal Name",
+    ], exported
+    assert exported[0]["amount"] == "-500", exported
+    assert exported[6]["amount"] == "-1", exported
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -853,6 +883,7 @@ TESTS = [
     ("10. Strict date format (canonical YYYY-MM-DD)", test_strict_date_format),
     ("11. Cancellation safety (atomic cancel, concurrent)", test_cancellation_safety),
     ("12. Booking delete (paid needs confirmation)", test_booking_delete),
+    ("13. CSV formula injection neutralised", test_csv_formula_injection),
 ]
 
 

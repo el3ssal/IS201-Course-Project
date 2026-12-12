@@ -86,7 +86,7 @@ python3 main.py
 python3 test_console.py
 ```
 
-الناتج المتوقع: `12/12 tests passed. ALL TESTS PASSED`
+الناتج المتوقع: `13/13 tests passed. ALL TESTS PASSED`
 
 ## لقطات الشاشة
 

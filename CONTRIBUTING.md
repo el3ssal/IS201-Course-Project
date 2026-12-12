@@ -70,7 +70,7 @@ models, and service layers — no GUI needed):
 python3 test_console.py
 ```
 
-Expected output: `12/12 tests passed` and `ALL TESTS PASSED`. If any test
+Expected output: `13/13 tests passed` and `ALL TESTS PASSED`. If any test
 fails, do not start new work on top of it — report it in the team group
 first.
 
@@ -166,7 +166,7 @@ commit; do not bundle a rename and a behavior change in the same commit.
 **Pull Requests.** When the branch is ready:
 
 1. Run the full test suite (`python3 test_console.py`) — it must be
-   `12/12` green. A PR with a failing test is not reviewed.
+   `13/13` green. A PR with a failing test is not reviewed.
 2. Push the branch and open a Pull Request against `main`.
 3. In the PR description, say what changed, which requirement it covers
    (for example `FR-32`, `BR-01`), and what you tested.
@@ -185,7 +185,7 @@ git merge main
 ```
 
 Resolve each conflict in favor of the correct behavior (not just the
-newer change), then re-run `python3 test_console.py` and confirm `12/12`
+newer change), then re-run `python3 test_console.py` and confirm `13/13`
 before pushing again. If a conflict touches `service.py`, `models.py`, or
 `database.py`, say so in the team group before resolving — those files are
 shared by everyone. If you are unsure which side is right, ask instead of
@@ -193,7 +193,7 @@ guessing: a wrongly resolved conflict can silently break a business rule.
 
 ## Testing before merging
 
-- `python3 test_console.py` must print `12/12 tests passed` / `ALL TESTS PASSED`.
+- `python3 test_console.py` must print `13/13 tests passed` / `ALL TESTS PASSED`.
 - Every behavior change needs a matching check: either a new console-test
   scenario in `test_console.py` or a documented manual check in the PR
   (steps + expected result).

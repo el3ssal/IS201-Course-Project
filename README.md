@@ -134,7 +134,7 @@ accepted, payment and deposit confirmation) plus focused extras
 (foreign keys, edit restrictions, price freeze after payment,
 strict dates, cancellation safety, booking delete, reports, CSV
 export, demo seed).
-Expected output: `12/12 tests passed. ALL TESTS PASSED`.
+Expected output: `13/13 tests passed. ALL TESTS PASSED`.
 
 ## Database overview
 

@@ -89,11 +89,26 @@ def _now_iso() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+def _csv_safe(value):
+    """Neutralise spreadsheet formula injection in a CSV cell.
+
+    A string cell starting with ``=``, ``+``, ``-``, ``@``, tab, or CR is
+    executed as a formula when the export is opened in Excel/Sheets, so it
+    is prefixed with an apostrophe (shown as literal text). Non-string
+    values (e.g. negative amounts) are written unchanged.
+    """
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def export_to_csv(rows: list[dict], path: str, fieldnames: list[str] | None = None) -> str:
     """Write report rows to a CSV file (FR-51).
 
     Uses ``csv.DictWriter`` with ``newline=""`` and UTF-8 with BOM
     (``utf-8-sig``) so Excel opens Arabic user data correctly.
+    String cells are passed through :func:`_csv_safe` so user-entered
+    names cannot become live spreadsheet formulas.
     ``fieldnames`` defaults to the keys of the first row.
     Raises ValidationError when there is nothing to export.
     """
@@ -104,7 +119,9 @@ def export_to_csv(rows: list[dict], path: str, fieldnames: list[str] | None = No
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(
+            {key: _csv_safe(value) for key, value in row.items()} for row in rows
+        )
     return path
 
 
