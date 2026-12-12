@@ -9,12 +9,13 @@ every member is expected to understand the whole system.
 
 **Python version**
 
-Tested with Python 3.12.3. Other Python versions have not been verified.
+Documented and tested on Python 3.12.3; the core is also verified on
+Python 3.14.3 (GUI screens still need visual confirmation there).
 
-**Install Python 3.12.3** for your operating system, then verify it:
+**Install Python 3.12 or newer** (documented on 3.12.3) for your operating system, then verify it:
 
 ```bash
-python3 --version   # must print: Python 3.12.3
+python3 --version   # 3.12 or newer
 ```
 
 On Windows use `python` instead of `python3` in every command below.
@@ -236,3 +237,30 @@ Do not invent answers to the open questions in `docs/REQUIREMENTS.md`
 grading, delivery format, and UI language. If your work depends on one of
 them, ask in the team group and record the answer in the requirements
 document — do not silently decide it in code.
+
+## Project constraints (do not break)
+
+- `gui.py` stays ONE file (TA pattern) — never split it.
+- `main.py` keeps the TA wiring pattern exactly.
+- Never delete `wedding_hall.db` next to `main.py`; it holds real
+  data. Copy it (backup) before any risky step.
+- No National IDs anywhere. Phone numbers are exactly 11 digits
+  starting with `01` (spaces stripped at the model layer).
+- Deleting a booking with payments needs explicit confirmation
+  naming the paid amount, with a payments-record warning
+  (FR-53/BR-19), in one transaction.
+- No real customer data, secrets, or database files in commits.
+
+## Commit messages
+
+Use a short descriptive prefix and say what changed, for example:
+
+```text
+feat: add hall status filter
+fix: reject overlapping booking on edit
+docs: clarify Python version in README
+test: cover paid booking delete confirmation
+```
+
+Avoid messages like `Update README.md` — future readers (and the
+oral discussion) need to know what each commit did.

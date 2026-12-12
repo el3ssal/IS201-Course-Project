@@ -1,0 +1,10 @@
+name: Documentation
+description: README, Arabic README, or docs are wrong or unclear
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: doc
+    attributes:
+      label: Which file/section, and what is wrong?
+    validations:
+      required: true
