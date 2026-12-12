@@ -190,7 +190,14 @@ then the services, then the GUI (W10 slide 19).
 
 ## Screenshots
 
-Real app screenshots are shown above. Run the app and use "Load Demo Data" to see the screens live.
+Real app screenshots (demo data). Run the app and use "Load Demo Data" to see the screens live.
+
+![is201-02-customers](assets/screenshots/is201-02-customers.png)
+![is201-03-halls](assets/screenshots/is201-03-halls.png)
+![is201-04-packages-services](assets/screenshots/is201-04-packages-services.png)
+![is201-05-bookings](assets/screenshots/is201-05-bookings.png)
+![is201-06-payments](assets/screenshots/is201-06-payments.png)
+![is201-07-search-reports](assets/screenshots/is201-07-search-reports.png)
 
 ## Known limitations
 
@@ -230,8 +237,7 @@ Real app screenshots are shown above. Run the app and use "Load Demo Data" to se
 
 Six students of the Faculty of Computers and Artificial Intelligence,
 Benha University. Every member studies and understands the entire
-application — there is no permanent per-module ownership; see
-`TEAM_PLAN.md` for the shared learning roadmap.
+application — there is no permanent per-module ownership; the shared learning roadmap is kept with the team.
 
 ## License
 
@@ -244,11 +250,3 @@ at your option. Unless you explicitly state otherwise, any contribution
 intentionally submitted for inclusion in this project shall be dual
 licensed as above, without any additional terms or conditions.
 
-## Screenshots
-
-![is201-02-customers](assets/screenshots/is201-02-customers.png)
-![is201-03-halls](assets/screenshots/is201-03-halls.png)
-![is201-04-packages-services](assets/screenshots/is201-04-packages-services.png)
-![is201-05-bookings](assets/screenshots/is201-05-bookings.png)
-![is201-06-payments](assets/screenshots/is201-06-payments.png)
-![is201-07-search-reports](assets/screenshots/is201-07-search-reports.png)

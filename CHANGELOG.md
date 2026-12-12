@@ -11,7 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Dual license MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`).
 - Community files: `SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`,
   issue/PR templates, Dependabot configuration.
-- CI workflow running the 12 console tests on Windows and Linux,
+- CI workflow running the 13 console tests on Windows and Linux,
   plus a ruff lint job.
 
 ### Fixed

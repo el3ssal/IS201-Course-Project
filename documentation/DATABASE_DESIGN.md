@@ -3,7 +3,7 @@
 **Course:** Introduction to Information Systems — IS201, Faculty of Computers and Artificial Intelligence, Benha University, 2026/2027
 **Stack:** Python 3.12.3 · Tkinter / ttk · SQLite (`sqlite3`, Python standard library only) · stdlib only — no Gradio, Flask, Django, SQLAlchemy, or Pandas
 **Status:** Phase 1 design document. This file is the **design** to be implemented in Phase 2 (`schema.sql`). It is **not** the executed schema.
-**Sources:** Course book, *Introduction to Information Systems* (Ch. 2, §§2.3–2.4, pp. 50–59); TA sections W9–W10; instructor deck, slide 2; TA note `more.txt` (ERD + Mapping on paper on discussion day); re-analysis report `REANALYSIS_TKINTER_DESKTOP_AR.md` (§8 preliminary design, §4 requirements, §11 risks).
+**Sources:** Course book, *Introduction to Information Systems* (Ch. 2, §§2.3–2.4, pp. 50–59); TA sections W9–W10; instructor deck, slide 2; TA note `more.txt` (ERD + Mapping on paper on discussion day); re-analysis report (kept with the team) (§8 preliminary design, §4 requirements, §11 risks).
 
 > **How this design relates to the report's §8 preliminary design.** §8 was explicitly preliminary ("لا يُعتمد نهائيًا"). This document finalizes it into the approved 8-table schema (§16 of the Phase 1 brief). Every deliberate change from §8 is listed in §12, with a reason. Nothing was changed silently.
 
@@ -520,6 +520,6 @@ The preliminary design in report §8 was explicitly provisional. Finalizing it i
 - TA sections W9 (SQLite: types, constraints, placeholders, `sqlite3` workflow) and W10 (3-tier capstone: `database.py` / `models.py` / `service.py` / `gui.py` / `main.py`, layer rules, `test_console.py`, Rubric).
 - Instructor deck, slide 2 (requirements: 3+ related tables with PK/FK/constraints; CRUD + search; 2+ business rules; one CSV report; 3 console tests) and slide 3 (7-step build process; file names `schema.sql`, `database.py`, `test_console.py`).
 - TA note `more.txt` — ERD + Mapping drawn on paper, from every team, on discussion day.
-- Re-analysis report `REANALYSIS_TKINTER_DESKTOP_AR.md` — §4 (requirements), §8 (preliminary design), §9 (learning gaps G-1–G-3: JOIN, FKs, ERD→Mapping), §11 (risks R-5, R-7, R-12).
+- Re-analysis report (kept with the team) — §4 (requirements), §8 (preliminary design), §9 (learning gaps G-1–G-3: JOIN, FKs, ERD→Mapping), §11 (risks R-5, R-7, R-12).
 - SQLite Foreign Key Support — https://www.sqlite.org/foreignkeys.html (FKs are off by default; `PRAGMA foreign_keys = ON` per connection).
 - Python `sqlite3` documentation — https://docs.python.org/3/library/sqlite3.html (placeholders, transactions).
