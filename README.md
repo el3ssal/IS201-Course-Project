@@ -20,6 +20,8 @@ with CSV export — in one desktop window, with a SQLite database.
 This desktop edition is a separate, simpler rebuild for the course:
 seven screens, eight database tables, no external dependencies.
 
+![Wedding Hall Management System dashboard](assets/screenshots/is201-01-dashboard.png)
+
 ## Technology stack
 
 | Component | Technology |
@@ -242,3 +244,12 @@ Licensed under either of
 at your option. Unless you explicitly state otherwise, any contribution
 intentionally submitted for inclusion in this project shall be dual
 licensed as above, without any additional terms or conditions.
+
+## Screenshots
+
+![is201-02-customers](assets/screenshots/is201-02-customers.png)
+![is201-03-halls](assets/screenshots/is201-03-halls.png)
+![is201-04-packages-services](assets/screenshots/is201-04-packages-services.png)
+![is201-05-bookings](assets/screenshots/is201-05-bookings.png)
+![is201-06-payments](assets/screenshots/is201-06-payments.png)
+![is201-07-search-reports](assets/screenshots/is201-07-search-reports.png)
