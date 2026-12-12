@@ -6,3 +6,11 @@ __pycache__/
 *.db-shm
 exports/
 *.csv
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
