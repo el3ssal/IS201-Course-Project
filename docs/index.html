@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Hall Management System — IS201</title>
+<meta name="description" content="Desktop wedding-hall management: customers, halls, packages, bookings, payments and reports. Python, Tkinter and SQLite, zero dependencies. IS201 team project at Benha University.">
+<link rel="canonical" href="https://el3ssal.github.io/IS201-Course-Project/">
+<link rel="alternate" hreflang="ar" href="https://el3ssal.github.io/IS201-Course-Project/index-ar.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wedding Hall Management System — IS201">
+<meta property="og:description" content="Desktop wedding-hall management: customers, halls, packages, bookings, payments and reports. Python, Tkinter and SQLite, zero dependencies. IS201 team project at Benha University.">
+<meta property="og:url" content="https://el3ssal.github.io/IS201-Course-Project/">
+<meta property="og:image" content="https://el3ssal.github.io/IS201-Course-Project/og-image.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wedding Hall Management System — IS201">
+<meta name="twitter:description" content="Desktop wedding-hall management: customers, halls, packages, bookings, payments and reports. Python, Tkinter and SQLite, zero dependencies. IS201 team project at Benha University.">
+<meta name="twitter:image" content="https://el3ssal.github.io/IS201-Course-Project/og-image.png">
+<meta name="theme-color" content="#f7f5ef">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="main">
+<a class="brand" href="index.html">Wedding Hall · IS201</a>
+<a class="lang" href="index-ar.html" hreflang="ar">العربية</a>
+</nav>
+<span class="tag">Python · Tkinter · SQLite · zero dependencies</span>
+<h1>Wedding Hall Management System</h1>
+<p class="lead">A complete desktop app for running a wedding hall from one window: customers, halls, packages and services, bookings with double-booking prevention, payments with automatic confirmation at a 30% deposit, and reports with CSV export. A team project for Introduction to Information Systems (IS201), Faculty of Computers and Artificial Intelligence, Benha University.</p>
+<p><a class="cta" href="https://github.com/el3ssal/IS201-Course-Project">Source on GitHub</a>
+<a class="cta alt" href="#install">How to run</a></p>
+<img src="diagram.svg" alt="Schematic diagram: GUI, then services, then database" width="880" height="200" style="max-width:100%;height:auto">
+</header>
+<main id="main">
+<section><h2>Features</h2><ul><li>Dashboard: active halls, upcoming and pending bookings, this month's payments, plus one-click demo data into an empty database only.</li>
+<li>Customers, halls, packages and services: full CRUD and search, duplicate-phone prevention, and package-to-service linking.</li>
+<li>Bookings with an itemized price preview before saving; overlapping bookings for one hall are rejected, adjacent ones accepted.</li>
+<li>Cash, bank transfer and card payments with an append-only history; automatic confirmation at 30% paid.</li>
+<li>Bookings, payments and hall-summary reports with filters and CSV export.</li>
+<li>Money is stored as integer piasters (1 EGP = 100 piasters) and prices freeze at booking time.</li></ul></section>
+<section><h2>How it works</h2><p>Three-tier architecture: the Tkinter GUI calls the service layer, services call the SQLite database layer — the GUI never writes SQL and services never import Tkinter. Booking creation runs in one locked transaction so two bookings cannot slip past the availability check together. Seven screens, eight tables.</p></section>
+<section><h2>Technology</h2><p>Python 3.12+ (documented and tested on 3.12.3; core verified on 3.14.3), Tkinter/ttk and SQLite from the standard library only — zero external dependencies, nothing to install.</p></section>
+<section id="install"><h2>Install and run</h2><p>No packaged release yet; run from source:</p>
+<pre>git clone https://github.com/el3ssal/IS201-Course-Project.git
+cd IS201-Course-Project
+python3 main.py   # Windows: python main.py</pre></section>
+<section><h2>Testing</h2><p>12 console tests on fresh in-memory SQLite databases, no window opened: invalid-input rejection, booking-conflict prevention, deposit confirmation, price freeze, safe booking deletion, reports and CSV export.</p><pre>python3 test_console.py
+# 12/12 tests passed. ALL TESTS PASSED</pre></section>
+<section><h2>Team</h2><p>Six students of the Faculty of Computers and Artificial Intelligence, Benha University. Every member studies and understands the entire application; there is no permanent per-module ownership.</p></section>
+<section><h2>Honest limitations</h2><ul><li>Customer data is plain text in the local SQLite file, with no encryption and no login — single user, one computer, and no National IDs stored at all.</li>
+<li>No in-app backup/restore; copy the database file yourself before risky steps.</li>
+<li>Open owner/instructor questions (cancellation and no-show fees) still need confirmation.</li>
+<li>Demo seed data is a minimal sample, not real hall data.</li></ul></section>
+</main>
+<footer>IS201 team project — Benha University. Licensed MIT OR Apache-2.0. Current icon is a placeholder until Ahmed provides the repo icon. · <a href="https://github.com/el3ssal/IS201-Course-Project">GitHub</a></footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+name: Bug report
+description: Something in the application does not work as documented
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, expected vs actual. Use demo data only — never real customer data or National IDs.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS and Python version (python --version)
+    validations:
+      required: true

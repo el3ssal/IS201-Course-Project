@@ -1,5 +1,11 @@
 # Wedding Hall Management System — Tkinter Desktop Edition
 
+
+Website: https://el3ssal.github.io/IS201-Course-Project/ ([العربية](https://el3ssal.github.io/IS201-Course-Project/index-ar.html))
+[العربية](README.ar.md) | English
+
+[![CI](https://github.com/el3ssal/IS201-Course-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/el3ssal/IS201-Course-Project/actions/workflows/ci.yml) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](#installation)
+
 A desktop application for managing a wedding hall, built for the
 Introduction to Information Systems (IS201) course project at Benha
 University, Faculty of Computers and Artificial Intelligence.
@@ -9,16 +15,14 @@ It manages customers, halls, event packages and services, bookings
 (with automatic confirmation at a 30% deposit) and simple reports
 with CSV export — in one desktop window, with a SQLite database.
 
-This edition replaces the earlier Gradio web version, which remains
-intact in the sibling `is-project/` directory. The desktop edition
-is a separate, simpler rebuild for the course: seven screens, eight
-database tables, no external dependencies.
+This desktop edition is a separate, simpler rebuild for the course:
+seven screens, eight database tables, no external dependencies.
 
 ## Technology stack
 
 | Component | Technology |
 |---|---|
-| Programming language | Python 3.12.3 |
+| Programming language | Python 3.12+ (documented/tested on 3.12.3) |
 | GUI | Tkinter / ttk (standard library) |
 | Database | SQLite |
 | Database interface | `sqlite3` (standard library) |
@@ -27,7 +31,9 @@ database tables, no external dependencies.
 | Testing | Python standard library (`test_console.py`) |
 | External dependencies | None |
 
-Tested with Python 3.12.3. Other Python versions have not been verified.
+Documented and tested on Python 3.12.3; the core (service + database
+layers and the 12 console tests) is also verified on Python 3.14.3.
+The GUI screens still need visual confirmation on newer versions.
 
 On Linux, Tkinter needs the system package (for example
 `sudo apt install python3-tk` on Debian/Ubuntu). On Windows and
@@ -86,9 +92,9 @@ No installation beyond Python itself — there are no third-party
 dependencies and no `requirements.txt`.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/el3ssal/IS201-Course-Project.git
 cd IS201-Course-Project
-python3 --version        # must be 3.12.3
+python3 --version        # 3.12 or newer (documented on 3.12.3)
 python3 -c "import tkinter; print(tkinter.TkVersion)"   # must print 8.6
 ```
 
@@ -130,8 +136,8 @@ Expected output: `12/12 tests passed. ALL TESTS PASSED`.
 
 ## Database overview
 
-Eight tables (see `docs/DATABASE_DESIGN.md` for the full design,
-and `docs/diagrams/erd/` + `docs/diagrams/mapping/` for the ERD
+Eight tables (see `documentation/DATABASE_DESIGN.md` for the full design,
+and `documentation/diagrams/erd/` + `documentation/diagrams/mapping/` for the ERD
 and the relational mapping — both must also be reproducible on
 paper for the oral discussion):
 
@@ -168,7 +174,7 @@ models.py          # Model classes + ValidationError
 service.py         # Business logic (pricing, availability, payments)
 schema.sql         # the 8 CREATE TABLE statements
 test_console.py    # console tests (no window opened)
-docs/              # requirements, database design, diagrams, demo script
+documentation/     # requirements, database design, diagrams, demo script
 ```
 
 Architecture is three-tier (TA W10 pattern): the GUI calls the
@@ -180,18 +186,26 @@ then the services, then the GUI (W10 slide 19).
 
 ## Screenshots
 
-Captured from the running application (demo data). The PNG files live
-in `docs/screenshots/` in the local working copy (`dashboard.png`,
-`bookings.png`, `customers.png`) — they are not stored on GitHub, because
-the upload carries text files only. Run the app to see the screens live.
+> Screenshot pending: a real screenshot with demo data will be added
+> here. Run the app and use "Load Demo Data" to see the screens live.
 
 ## Known limitations
+
+- Customer data is stored as plain text in the local SQLite file
+  (`wedding_hall.db` next to `main.py` — never delete it; it holds
+  the real data). There is no encryption and no National ID is stored
+  anywhere in this edition.
+- Reports export to CSV; there is no backup/restore feature in the
+  approved scope, so copy the database file yourself before risky
+  steps.
+- Open instructor questions (A-01 to A-03) and cancellation/no-show
+  fees still need Owner confirmation.
 
 - No user login — the application is single-user on one computer
   (login was excluded from the approved scope).
 - No quotations, contracts, installments, refunds, staff tasks,
   notifications, backup/restore, or multilingual interface —
-  all excluded from the approved scope (see `docs/REQUIREMENTS.md`).
+  all excluded from the approved scope (see `documentation/REQUIREMENTS.md`).
 - The demo seed data is a minimal sample, not real hall data.
 - Booking totals of 0 piasters can never auto-confirm (no payment
   can be recorded against a zero remaining balance).
@@ -201,13 +215,13 @@ the upload carries text files only. Run the app to see the screens live.
   catalogue (BR-06/BR-07).
 - The wedding-hall topic itself is not one of the instructor
   deck's sixteen listed ideas — instructor acceptance is still
-  open (see `docs/REQUIREMENTS.md`, OQ-01). The design stays
+  open (see `documentation/REQUIREMENTS.md`, OQ-01). The design stays
   adaptable to the closest analogue, Hotel Booking Desk.
 - The instructor deck's Sequence diagrams label the UI
   "UI (Gradio)" and its roadmaps end with "Every screen works in
   browser", while the TA sections require a Tkinter desktop
   application — this discrepancy is recorded in
-  `docs/REQUIREMENTS.md` (OQ-02), not resolved silently.
+  `documentation/REQUIREMENTS.md` (OQ-02), not resolved silently.
 
 ## Team
 
@@ -215,3 +229,14 @@ Six students of the Faculty of Computers and Artificial Intelligence,
 Benha University. Every member studies and understands the entire
 application — there is no permanent per-module ownership; see
 `TEAM_PLAN.md` for the shared learning roadmap.
+
+## License
+
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+
+at your option. Unless you explicitly state otherwise, any contribution
+intentionally submitted for inclusion in this project shall be dual
+licensed as above, without any additional terms or conditions.

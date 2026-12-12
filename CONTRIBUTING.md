@@ -9,12 +9,13 @@ every member is expected to understand the whole system.
 
 **Python version**
 
-Tested with Python 3.12.3. Other Python versions have not been verified.
+Documented and tested on Python 3.12.3; the core is also verified on
+Python 3.14.3 (GUI screens still need visual confirmation there).
 
-**Install Python 3.12.3** for your operating system, then verify it:
+**Install Python 3.12 or newer** (documented on 3.12.3) for your operating system, then verify it:
 
 ```bash
-python3 --version   # must print: Python 3.12.3
+python3 --version   # 3.12 or newer
 ```
 
 On Windows use `python` instead of `python3` in every command below.
@@ -84,13 +85,13 @@ first.
 | `service.py` | Logic tier — all business rules (BR-01–BR-19), pricing, availability, reports, CSV export |
 | `gui.py` | Presentation tier — the whole GUI in ONE file (TA W10 pattern): app shell (main window, sidebar, 7 screens, status bar), shared helpers (money, dialogs, Treeview) and the seven screens; `App` takes an initialized database + the six services from `main.py` (no `run()` — `main.py` does the wiring) |
 | `test_console.py` | Console tests (8 scenarios) against an in-memory database |
-| `docs/REQUIREMENTS.md` | Full specification (FR-01–FR-53, BR-01–BR-19, V-01–V-14) |
-| `docs/DATABASE_DESIGN.md` | Database design (8 tables, relationships, normalization) |
-| `docs/diagrams/` | Diagrams: ERD, Mapping, Use Case, Activity, Sequence, DFD (`.mmd` + `.png` + `.svg`) |
+| `documentation/REQUIREMENTS.md` | Full specification (FR-01–FR-53, BR-01–BR-19, V-01–V-14) |
+| `documentation/DATABASE_DESIGN.md` | Database design (8 tables, relationships, normalization) |
+| `documentation/diagrams/` | Diagrams: ERD, Mapping, Use Case, Activity, Sequence, DFD (`.mmd` + `.png` + `.svg`) |
 
 ## Code rules (non-negotiable)
 
-These come from the specification (`docs/REQUIREMENTS.md` §4 and §6) and
+These come from the specification (`documentation/REQUIREMENTS.md` §4 and §6) and
 the TA W10 tier rules. A pull request that breaks one of them is rejected,
 even if it works.
 
@@ -154,7 +155,7 @@ git checkout -b feature/payments-report-csv
 git checkout -b docs/update-team-plan
 ```
 
-Use `feature/…`, `fix/…`, or `docs/…`. One branch per change — do not mix
+Use `feature/…`, `fix/…`, or `documentation/…`. One branch per change — do not mix
 unrelated changes in one branch.
 
 **Commits.** Write a clear message in the imperative mood that says what
@@ -219,10 +220,10 @@ files you actually changed.
 ## Updating documentation
 
 - If a change alters behavior, update the matching document in the same PR:
-  `docs/REQUIREMENTS.md` for requirements, `docs/DATABASE_DESIGN.md` for
+  `documentation/REQUIREMENTS.md` for requirements, `documentation/DATABASE_DESIGN.md` for
   the schema, `TEAM_PLAN.md` for the learning roadmap.
 - If a change alters the ERD or the Mapping, regenerate the diagrams from
-  the `.mmd` sources (see `docs/diagrams/.mmdc-puppeteer.json` for the
+  the `.mmd` sources (see `documentation/diagrams/.mmdc-puppeteer.json` for the
   render config) and commit the `.mmd`, `.png`, and `.svg` together.
   The ERD and the Mapping must match `schema.sql` exactly — any difference
   between a diagram and the schema is a defect, not a shortcut.
@@ -231,8 +232,35 @@ files you actually changed.
 
 ## Questions that are still open
 
-Do not invent answers to the open questions in `docs/REQUIREMENTS.md`
+Do not invent answers to the open questions in `documentation/REQUIREMENTS.md`
 §11 (OQ-01–OQ-05): topic acceptance, Tkinter vs. Gradio, deadline and
 grading, delivery format, and UI language. If your work depends on one of
 them, ask in the team group and record the answer in the requirements
 document — do not silently decide it in code.
+
+## Project constraints (do not break)
+
+- `gui.py` stays ONE file (TA pattern) — never split it.
+- `main.py` keeps the TA wiring pattern exactly.
+- Never delete `wedding_hall.db` next to `main.py`; it holds real
+  data. Copy it (backup) before any risky step.
+- No National IDs anywhere. Phone numbers are exactly 11 digits
+  starting with `01` (spaces stripped at the model layer).
+- Deleting a booking with payments needs explicit confirmation
+  naming the paid amount, with a payments-record warning
+  (FR-53/BR-19), in one transaction.
+- No real customer data, secrets, or database files in commits.
+
+## Commit messages
+
+Use a short descriptive prefix and say what changed, for example:
+
+```text
+feat: add hall status filter
+fix: reject overlapping booking on edit
+docs: clarify Python version in README
+test: cover paid booking delete confirmation
+```
+
+Avoid messages like `Update README.md` — future readers (and the
+oral discussion) need to know what each commit did.

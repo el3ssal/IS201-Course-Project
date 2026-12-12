@@ -1,0 +1,8 @@
+# Conservative lint for a student team codebase: syntax errors and
+# pyflakes-critical issues only. No mass reformatting — style rules
+# can be tightened later by agreement.
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

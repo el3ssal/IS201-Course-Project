@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة قاعات الأفراح — IS201</title>
+<meta name="description" content="تطبيق سطح مكتب لإدارة قاعات الأفراح: عملاء وقاعات وباقات وحجوزات ومدفوعات وتقارير، بايثون وTkinter وSQLite بدون أي مكتبات خارجية. مشروع فريق IS201 بجامعة بنها.">
+<link rel="canonical" href="https://el3ssal.github.io/IS201-Course-Project/index-ar.html">
+<link rel="alternate" hreflang="en" href="https://el3ssal.github.io/IS201-Course-Project/index.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="نظام إدارة قاعات الأفراح — IS201">
+<meta property="og:description" content="تطبيق سطح مكتب لإدارة قاعات الأفراح: عملاء وقاعات وباقات وحجوزات ومدفوعات وتقارير، بايثون وTkinter وSQLite بدون أي مكتبات خارجية. مشروع فريق IS201 بجامعة بنها.">
+<meta property="og:url" content="https://el3ssal.github.io/IS201-Course-Project/index-ar.html">
+<meta property="og:image" content="https://el3ssal.github.io/IS201-Course-Project/og-image.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="نظام إدارة قاعات الأفراح — IS201">
+<meta name="twitter:description" content="تطبيق سطح مكتب لإدارة قاعات الأفراح: عملاء وقاعات وباقات وحجوزات ومدفوعات وتقارير، بايثون وTkinter وSQLite بدون أي مكتبات خارجية. مشروع فريق IS201 بجامعة بنها.">
+<meta name="twitter:image" content="https://el3ssal.github.io/IS201-Course-Project/og-image.png">
+<meta name="theme-color" content="#f7f5ef">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطي للمحتوى</a>
+<header><nav aria-label="main">
+<a class="brand" href="index-ar.html">قاعات الأفراح · IS201</a>
+<a class="lang" href="index.html" hreflang="en">English</a>
+</nav>
+<span class="tag">Python · Tkinter · SQLite · صفر مكتبات خارجية</span>
+<h1>نظام إدارة قاعات الأفراح</h1>
+<p class="lead">تطبيق سطح مكتب كامل لإدارة قاعة أفراح من شباك واحد: العملاء والقاعات والباقات والخدمات والحجوزات بمنع التعارض، والمدفوعات بالتأكيد التلقائي عند ٣٠٪ مقدم، وتقارير بتصدير CSV. مشروع فريق لمادة مقدمة نظم المعلومات (IS201) بكلية الحاسبات والذكاء الاصطناعي، جامعة بنها.</p>
+<p><a class="cta" href="https://github.com/el3ssal/IS201-Course-Project">الكود على GitHub</a>
+<a class="cta alt" href="#install">طريقة التشغيل</a></p>
+<img src="diagram.svg" alt="رسم توضيحي: واجهة ثم خدمات ثم قاعدة بيانات" width="880" height="200" style="max-width:100%;height:auto">
+</header>
+<main id="main">
+<section><h2>المميزات</h2><ul><li>لوحة متابعة: قاعات نشطة وحجوزات قادمة ومعلقة ومدفوعات الشهر، وبيانات تجريبية بزر واحد لقاعدة فاضية بس.</li>
+<li>عملاء وقاعات وباقات وخدمات: إضافة وتعديل وحذف وبحث، ومنع تكرار رقم الموبايل، وربط الباقة بخدماتها.</li>
+<li>حجوزات بمعاينة سعر مفصلة قبل الحفظ، ورفض أي تداخل في نفس القاعة مع قبول الحجوزات المتجاورة.</li>
+<li>مدفوعات كاش وتحويل وكارت، بسجل لا يُعدَّل، وتأكيد تلقائي عند وصول المدفوع لـ٣٠٪ من الإجمالي.</li>
+<li>تقارير حجوزات ومدفوعات وملخص قاعات بفلاتر وتصدير CSV.</li>
+<li>الفلوس بتتخزن قروش صحيحة (١ جنيه = ١٠٠ قرش) والأسعار بتتجمد وقت الحجز.</li></ul></section>
+<section><h2>إزاي بيشتغل</h2><p>معمارية ثلاث طبقات: الواجهة Tkinter بتنادي طبقة الخدمات، والخدمات بتنادي طبقة قاعدة البيانات SQLite — الواجهة مش بتكتب SQL أبدًا، والخدمات مش بتستورد Tkinter. إنشاء الحجز بيتم داخل معاملة واحدة مقفولة عشان حجزين ما يعدوش فحص التوفر في نفس اللحظة. ٧ شاشات و٨ جداول.</p></section>
+<section><h2>التقنيات</h2><p>Python 3.12+ (موثق ومختبر على 3.12.3، والقلب متحقق على 3.14.3)، Tkinter/ttk وSQLite من المكتبة القياسية بس — صفر مكتبات خارجية وصفر تثبيت.</p></section>
+<section id="install"><h2>التثبيت والتشغيل</h2><p>مفيش إصدار جاهز للتحميل لسه؛ التشغيل من المصدر:</p>
+<pre>git clone https://github.com/el3ssal/IS201-Course-Project.git
+cd IS201-Course-Project
+python3 main.py   # Windows: python main.py</pre></section>
+<section><h2>الاختبارات</h2><p>١٢ اختبار كونسول على قواعد SQLite مؤقتة في الذاكرة، من غير فتح أي شباك: رفض المدخلات الغلط، منع تعارض الحجوزات، تأكيد المقدم، تجميد الأسعار، حذف الحجوزات بأمان، التقارير وتصدير CSV.</p><pre>python3 test_console.py
+# 12/12 tests passed. ALL TESTS PASSED</pre></section>
+<section><h2>الفريق</h2><p>ستة طلاب بكلية الحاسبات والذكاء الاصطناعي، جامعة بنها. كل عضو دارس وفاهم التطبيق كله، من غير ملكية دائمة لأجزاء معينة.</p></section>
+<section><h2>الحدود بصدق</h2><ul><li>بيانات العملاء نص عادي في ملف SQLite المحلي، من غير تشفير ومن غير تسجيل دخول — مستخدم واحد على جهاز واحد، ومن غير أرقام قومية أصلًا.</li>
+<li>مفيش نسخ احتياطي/استعادة داخل البرنامج؛ انسخ ملف قاعدة البيانات بنفسك قبل الخطوات الخطرة.</li>
+<li>أسئلة مفتوحة للمالك/المحاضر (رسوم الإلغاء وعدم الحضور) لسه محتاجة تأكيد.</li>
+<li>بيانات التجربة عينة صغيرة، مش بيانات قاعة حقيقية.</li></ul></section>
+</main>
+<footer>مشروع فريق IS201 — جامعة بنها. مرخص MIT OR Apache-2.0. الأيقونة الحالية مؤقتة لحد ما أحمد يوفر أيقونة الريبو. · <a href="https://github.com/el3ssal/IS201-Course-Project">GitHub</a></footer>
+</body>
+</html>

@@ -44,6 +44,18 @@ from models import (
     ValidationError,
 )
 from service import export_to_csv, load_demo_data
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from database import Database
+    from service import (
+        BookingService,
+        CatalogService,
+        CustomerService,
+        HallService,
+        PaymentService,
+        ReportService,
+    )
 
 
 ##############################################################################
