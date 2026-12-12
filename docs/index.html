@@ -2,6 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wedding Hall Management System — IS201</title>
 <meta name="description" content="Desktop wedding-hall management: customers, halls, packages, bookings, payments and reports. Python, Tkinter and SQLite, zero dependencies. IS201 team project at Benha University.">
@@ -50,7 +51,7 @@
 <pre>git clone https://github.com/el3ssal/IS201-Course-Project.git
 cd IS201-Course-Project
 python3 main.py   # Windows: python main.py</pre></section>
-<section><h2>Testing</h2><p>12 console tests on fresh in-memory SQLite databases, no window opened: invalid-input rejection, booking-conflict prevention, deposit confirmation, price freeze, safe booking deletion, reports and CSV export.</p><pre>python3 test_console.py
+<section><h2>Testing</h2><p>13 console tests on fresh in-memory SQLite databases, no window opened: invalid-input rejection, booking-conflict prevention, deposit confirmation, price freeze, safe booking deletion, reports and CSV export.</p><pre>python3 test_console.py
 # 13/13 tests passed. ALL TESTS PASSED</pre></section>
 <section><h2>Team</h2><p>Six students of the Faculty of Computers and Artificial Intelligence, Benha University. Every member studies and understands the entire application; there is no permanent per-module ownership.</p></section>
 <section><h2>Honest limitations</h2><ul><li>Customer data is plain text in the local SQLite file, with no encryption and no login — single user, one computer, and no National IDs stored at all.</li>

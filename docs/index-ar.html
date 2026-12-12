@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام إدارة قاعات الأفراح — IS201</title>
 <meta name="description" content="تطبيق سطح مكتب لإدارة قاعات الأفراح: عملاء وقاعات وباقات وحجوزات ومدفوعات وتقارير، بايثون وTkinter وSQLite بدون أي مكتبات خارجية. مشروع فريق IS201 بجامعة بنها.">
@@ -50,7 +51,7 @@
 <pre>git clone https://github.com/el3ssal/IS201-Course-Project.git
 cd IS201-Course-Project
 python3 main.py   # Windows: python main.py</pre></section>
-<section><h2>الاختبارات</h2><p>١٢ اختبار كونسول على قواعد SQLite مؤقتة في الذاكرة، من غير فتح أي شباك: رفض المدخلات الغلط، منع تعارض الحجوزات، تأكيد المقدم، تجميد الأسعار، حذف الحجوزات بأمان، التقارير وتصدير CSV.</p><pre>python3 test_console.py
+<section><h2>الاختبارات</h2><p>١٣ اختبار كونسول على قواعد SQLite مؤقتة في الذاكرة، من غير فتح أي شباك: رفض المدخلات الغلط، منع تعارض الحجوزات، تأكيد المقدم، تجميد الأسعار، حذف الحجوزات بأمان، التقارير وتصدير CSV.</p><pre>python3 test_console.py
 # 13/13 tests passed. ALL TESTS PASSED</pre></section>
 <section><h2>الفريق</h2><p>ستة طلاب بكلية الحاسبات والذكاء الاصطناعي، جامعة بنها. كل عضو دارس وفاهم التطبيق كله، من غير ملكية دائمة لأجزاء معينة.</p></section>
 <section><h2>الحدود بصدق</h2><ul><li>بيانات العملاء نص عادي في ملف SQLite المحلي، من غير تشفير ومن غير تسجيل دخول — مستخدم واحد على جهاز واحد، ومن غير أرقام قومية أصلًا.</li>

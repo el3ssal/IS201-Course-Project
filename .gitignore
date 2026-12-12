@@ -14,3 +14,7 @@ exports/
 *.pem
 *.key
 credentials*.json
+*.p12
+*.pfx
+service-account*.json
+secrets/

@@ -26,7 +26,7 @@
 | الواجهة | Tkinter / ttk (المكتبة القياسية) |
 | قاعدة البيانات | SQLite عبر `sqlite3` |
 | تصدير البيانات | `csv` (المكتبة القياسية) |
-| الاختبارات | `test_console.py` (12 اختبار) |
+| الاختبارات | `test_console.py` (13 اختبار) |
 | مكتبات خارجية | لا يوجد |
 
 النواة (طبقتا الخدمات وقاعدة البيانات والاختبارات الـ12) متحققة
@@ -88,10 +88,53 @@ python3 test_console.py
 
 الناتج المتوقع: `13/13 tests passed. ALL TESTS PASSED`
 
+## نظرة على قاعدة البيانات
+
+ثمانية جداول (التصميم الكامل في `documentation/DATABASE_DESIGN.md`،
+ومخططا ERD والربط في `documentation/diagrams/erd/` و
+`documentation/diagrams/mapping/`):
+
+| الجدول | الغرض |
+|---|---|
+| `customers` | سجلات العملاء؛ رقم التليفون فريد بعد التنظيف |
+| `halls` | القاعات بسعتها وسعرها الأساسي وحالتها |
+| `packages` | باقات المناسبات وعدد الضيوف والحد الأدنى للمدة |
+| `services` | خدمات إضافية، `per_event` أو `per_guest` |
+| `package_services` | خدمات كل باقة (Many-to-Many) |
+| `bookings` | الحجوزات بأسعار مجمّدة وقت الحجز |
+| `booking_services` | خدمات مدفوعة إضافية على الحجز بأسعار مجمّدة |
+| `payments` | مدفوعات append-only |
+
+المفاتيح الخارجية مفعّلة (`PRAGMA foreign_keys = ON`)، وكل SQL
+بمعاملات، وإنشاء الحجز داخل معاملة `BEGIN IMMEDIATE` واحدة.
+
+## هيكل المشروع
+
+```text
+main.py            # نقطة الدخول — يربط الطبقات (نمط TA)
+gui.py             # طبقة العرض في ملف واحد (7 شاشات)
+database.py        # قاعدة SQLite والمعاملات
+models.py          # الأصناف وValidationError
+service.py         # منطق الأعمال (تسعير، إتاحة، مدفوعات)
+schema.sql         # جداول الإنشاء الثمانية
+test_console.py    # اختبارات الكونسول (بدون فتح شباك)
+documentation/     # المتطلبات وتصميم القاعدة والمخططات
+```
+
+المعمارية ثلاث طبقات: الواجهة تنادي طبقة الخدمات، والخدمات تنادي
+طبقة قاعدة البيانات، والأخطاء تصعد كـ `ValidationError`. الواجهة لا
+تكتب SQL وطبقة الخدمات لا تستورد Tkinter.
+
 ## لقطات الشاشة
 
-> لقطة حقيقية ببيانات تجريبية ستُضاف هنا قريبًا. شغّل التطبيق
-> وجرّب البيانات التجريبية لترى الشاشات مباشرة.
+لقطات حقيقية من التطبيق ببيانات تجريبية:
+
+![is201-02-customers](assets/screenshots/is201-02-customers.png)
+![is201-03-halls](assets/screenshots/is201-03-halls.png)
+![is201-04-packages-services](assets/screenshots/is201-04-packages-services.png)
+![is201-05-bookings](assets/screenshots/is201-05-bookings.png)
+![is201-06-payments](assets/screenshots/is201-06-payments.png)
+![is201-07-search-reports](assets/screenshots/is201-07-search-reports.png)
 
 ## حدود معروفة
 

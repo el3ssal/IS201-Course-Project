@@ -7,7 +7,7 @@
 | Version | 1.0 — Phase 1 design (requirements only; no implementation in this document) |
 | Stack | Python 3.12.3, Tkinter / ttk, SQLite (`sqlite3`), `csv`, `datetime`, native Python OOP classes, stdlib testing — **zero external dependencies** |
 | Architecture | 3-tier (GUI → service/logic → database), TA W10 pattern: `main.py`, `schema.sql`, `database.py`, `models.py`, `service.py`, `gui.py`, `test_console.py` |
-| Basis | Re-analysis report `REANALYSIS_TKINTER_DESKTOP_AR.md` (30 Nov 2026), esp. §4 academic constraints, §6 scope, §11 risks, §13 unresolved questions |
+| Basis | Re-analysis report (30 Nov 2026, kept with the team), esp. §4 academic constraints, §6 scope, §11 risks, §13 unresolved questions |
 | Status | **Draft pending instructor confirmation** — see §11 Open Questions. Do not treat unresolved items as approved. |
 
 > Terminology note: this SRS is an English-language deliverable. All UI labels, buttons, headings, messages and database identifiers are in English. User-entered names and notes may be in Arabic (Arabic text is accepted and stored as Unicode); no custom RTL infrastructure is built.
@@ -276,7 +276,7 @@ Entities (all with `id INTEGER PRIMARY KEY AUTOINCREMENT` unless a composite key
 
 ## 12. References
 
-- Re-analysis report: `../REANALYSIS_TKINTER_DESKTOP_AR.md` (§4 academic constraints, §6 scope, §8 preliminary DB design, §11 risks, §13 unresolved questions).
+- Re-analysis report (kept with the team): §4 academic constraints, §6 scope, §8 preliminary DB design, §11 risks, §13 unresolved questions.
 - Instructor deck `Final_Project_Ideas_Full.pptx`, slide 2 (requirements) and slide 3 (7-step build process: page plan → `schema.sql` → `database.py` → validated classes → working screens → `test_console.py` → final package).
 - TA sections `Python_W1_W10.pptx` (W7–W8 Tkinter/ttk, W9 SQLite, W10 3-tier capstone + rubric).
 - Course book, *Introduction to Information Systems* (IS201), Ch. 2 (5-step DB design, ERD), Ch. 4 (SDLC, MoSCoW, testing incl. UAT), Ch. 6 (DSS/reporting).

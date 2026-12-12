@@ -2,7 +2,7 @@
 
 This is a team project for the Introduction to IS course (IS201, Benha
 University, 2026/2027). Everyone on the team of 6 follows the learning
-roadmap in `TEAM_PLAN.md` — there are no permanent module assignments, and
+roadmap kept with the team — there are no permanent module assignments, and
 every member is expected to understand the whole system.
 
 ## Environment setup
@@ -84,10 +84,10 @@ first.
 | `models.py` | Models — `Customer`, `Hall`, `Package`, `Service`, `Booking`, `Payment`, `ValidationError` |
 | `service.py` | Logic tier — all business rules (BR-01–BR-19), pricing, availability, reports, CSV export |
 | `gui.py` | Presentation tier — the whole GUI in ONE file (TA W10 pattern): app shell (main window, sidebar, 7 screens, status bar), shared helpers (money, dialogs, Treeview) and the seven screens; `App` takes an initialized database + the six services from `main.py` (no `run()` — `main.py` does the wiring) |
-| `test_console.py` | Console tests (8 scenarios) against an in-memory database |
+| `test_console.py` | Console tests (13 scenarios) against an in-memory database |
 | `documentation/REQUIREMENTS.md` | Full specification (FR-01–FR-53, BR-01–BR-19, V-01–V-14) |
 | `documentation/DATABASE_DESIGN.md` | Database design (8 tables, relationships, normalization) |
-| `documentation/diagrams/` | Diagrams: ERD, Mapping, Use Case, Activity, Sequence, DFD (`.mmd` + `.png` + `.svg`) |
+| `documentation/diagrams/` | Diagrams: ERD, Mapping, Use Case, Activity, Sequence, DFD (`.mmd` + `.svg`) |
 
 ## Code rules (non-negotiable)
 
@@ -221,7 +221,7 @@ files you actually changed.
 
 - If a change alters behavior, update the matching document in the same PR:
   `documentation/REQUIREMENTS.md` for requirements, `documentation/DATABASE_DESIGN.md` for
-  the schema, `TEAM_PLAN.md` for the learning roadmap.
+  the schema and the team learning roadmap.
 - If a change alters the ERD or the Mapping, regenerate the diagrams from
   the `.mmd` sources (see `documentation/diagrams/.mmdc-puppeteer.json` for the
   render config) and commit the `.mmd`, `.png`, and `.svg` together.
