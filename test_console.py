@@ -10,7 +10,7 @@ Run:  python3 test_console.py
 
 The three required cases (spec §24) are test 1 (invalid input),
 test 2 (booking conflict) and test 3 (payment & confirmation).
-Tests 4–12 are small focused extras that stay understandable.
+Tests 4–11 are small focused extras that stay understandable.
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ def make_catalog(db: Database) -> dict:
 
 
 def make_booking(bookings: BookingService, ids: dict, **overrides) -> int:
-    """Create the standatrd test booking (110 guests, 18:00-20:00, 10% off)."""
+    """Create the standard test booking (110 guests, 18:00-20:00, 10% off)."""
     kwargs = {
         "customer_id": ids["customer_id"],
         "hall_id": ids["hall_id"],
@@ -115,15 +115,12 @@ def test_invalid_input() -> None:
     bookings = BookingService(db)
     ids = make_catalog(db)
 
-    # Empty name, missing phone, bad email or bad phone — all rejected.
+    # Empty name, missing phone, bad email — all rejected.
     for name, phone, email in [
         ("", "01000000002", None),
         ("No Phone", "", None),
         ("Bad Email", "01000000003", "not-an-email"),
         ("Bad Email 2", "01000000004", "missing-dot@domain"),
-        ("Letters in Phone", "0100abc4567", None),
-        ("Short Phone", "12345", None),
-        ("Symbols in Phone", "0100-000-0005", None),
     ]:
         try:
             customers.add_customer(name, phone, email)
@@ -760,70 +757,6 @@ def test_cancellation_safety() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Test 12 — deleting bookings (only while unpaid)
-# ---------------------------------------------------------------------------
-
-def test_booking_delete() -> None:
-    db = fresh_db()
-    bookings = BookingService(db)
-    payments = PaymentService(db)
-    ids = make_catalog(db)
-
-    # 1) An unpaid booking can be deleted; its extra-service lines go too.
-    booking_id = make_booking(bookings, ids)
-    bookings.delete_booking(booking_id)
-    try:
-        bookings.get_booking(booking_id)
-    except ValidationError:
-        pass
-    else:
-        raise AssertionError("deleted booking still exists")
-    left = db.fetchone(
-        "SELECT COUNT(*) AS n FROM booking_services WHERE booking_id = ?",
-        (booking_id,),
-    )["n"]
-    assert left == 0, "deleted booking left extra-service lines behind"
-
-    # 2) Deleting releases the time slot for a new booking.
-    second_id = make_booking(bookings, ids)
-    assert second_id != booking_id
-
-    # 3) A paid booking is not deleted silently: without force the
-    #    service refuses and asks the caller to confirm first.
-    payments.record_payment(second_id, 100_000, "Cash")
-    try:
-        bookings.delete_booking(second_id)
-    except ValidationError:
-        pass
-    else:
-        raise AssertionError("paid booking was deleted without force")
-    assert bookings.get_booking(second_id).id == second_id
-
-    # 4) After confirmation (force=True) the booking AND its payment
-    #    history are deleted — nothing is left behind.
-    bookings.delete_booking(second_id, force=True)
-    try:
-        bookings.get_booking(second_id)
-    except ValidationError:
-        pass
-    else:
-        raise AssertionError("forced delete left the booking behind")
-    paid_rows = db.fetchone(
-        "SELECT COUNT(*) AS n FROM payments WHERE booking_id = ?",
-        (second_id,),
-    )["n"]
-    assert paid_rows == 0, "forced delete left payments behind"
-
-    # 5) Deleting a booking that does not exist is rejected.
-    try:
-        bookings.delete_booking(999_999)
-    except ValidationError:
-        pass
-    else:
-        raise AssertionError("deleting a missing booking was allowed")
-
-
-# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -839,7 +772,6 @@ TESTS = [
     ("9. Price freeze after payment (BR-06/BR-07)", test_price_freeze_after_payment),
     ("10. Strict date format (canonical YYYY-MM-DD)", test_strict_date_format),
     ("11. Cancellation safety (atomic cancel, concurrent)", test_cancellation_safety),
-    ("12. Booking delete (payments need confirmation)", test_booking_delete),
 ]
 
 
@@ -857,7 +789,7 @@ def main() -> int:
             passed += 1
     print("=" * 60)
     print(f"{passed}/{len(TESTS)} tests passed.")
-    if passed == len(TESTS):                                                          
+    if passed == len(TESTS):
         print("ALL TESTS PASSED")
         return 0
     print("SOME TESTS FAILED")

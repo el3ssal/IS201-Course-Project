@@ -39,8 +39,6 @@ SERVICE_PRICING_TYPES = ("per_event", "per_guest")
 _TIME_RE = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 #: Very small email check: something@something.something (matches the SQL CHECK).
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-#: Phone digits only after spaces are removed; 7-15 digits.
-_PHONE_RE = re.compile(r"^[0-9]{7,15}$")
 
 
 class ValidationError(Exception):
@@ -121,11 +119,6 @@ class Customer:
             raise ValidationError("Customer name is required.")
         if not self.phone or not self.phone.strip():
             raise ValidationError("Phone number is required.")
-        if not _PHONE_RE.match(normalize_phone(self.phone)):
-            raise ValidationError(
-                "Phone number must be 7 to 15 digits only "
-                "(no letters, spaces or symbols)."
-            )
         if self.email:
             if not is_valid_email(self.email):
                 raise ValidationError(
