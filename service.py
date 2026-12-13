@@ -92,12 +92,16 @@ def _now_iso() -> str:
 def _csv_safe(value):
     """Neutralise spreadsheet formula injection in a CSV cell.
 
-    A string cell starting with ``=``, ``+``, ``-``, ``@``, tab, or CR is
-    executed as a formula when the export is opened in Excel/Sheets, so it
-    is prefixed with an apostrophe (shown as literal text). Non-string
-    values (e.g. negative amounts) are written unchanged.
+    A string cell starting with ``=``, ``+``, ``-``, ``@``, ``|``, ``%``,
+    tab, or CR — optionally after leading spaces, which spreadsheet apps
+    trim before evaluating — is executed as a formula when the export is
+    opened in Excel/Sheets, so it is prefixed with an apostrophe (shown
+    as literal text). Non-string values (e.g. negative amounts) are
+    written unchanged.
     """
-    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+    if isinstance(value, str) and value.lstrip(" ")[:1] in (
+        "=", "+", "-", "@", "|", "%", "\t", "\r"
+    ):
         return "'" + value
     return value
 
