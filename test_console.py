@@ -849,6 +849,9 @@ def test_csv_formula_injection() -> None:
         {"name": "@SUM(A1:A2)", "amount": 0},
         {"name": "\t=2+2", "amount": 0},
         {"name": "\r=2+2", "amount": 0},
+        {"name": " =2+2", "amount": 0},
+        {"name": "  +SUM(A1:A2)", "amount": 0},
+        {"name": "|2+2", "amount": 0},
         {"name": "Normal Name", "amount": -1},
     ]
     path = os.path.join(tempfile.gettempdir(), "formula_injection_test.csv")
@@ -860,10 +863,11 @@ def test_csv_formula_injection() -> None:
     # ordinary strings and numeric values (incl. negatives) are untouched.
     assert [r["name"] for r in exported] == [
         "'=2+2", "'+SUM(A1:A2)", "'-2+2", "'@SUM(A1:A2)",
-        "'\t=2+2", "'\r=2+2", "Normal Name",
+        "'\t=2+2", "'\r=2+2", "' =2+2", "'  +SUM(A1:A2)", "'|2+2",
+        "Normal Name",
     ], exported
     assert exported[0]["amount"] == "-500", exported
-    assert exported[6]["amount"] == "-1", exported
+    assert exported[9]["amount"] == "-1", exported
 
 
 # ---------------------------------------------------------------------------
